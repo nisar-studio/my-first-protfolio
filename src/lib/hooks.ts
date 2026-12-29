@@ -33,7 +33,7 @@ export function useTheme() {
     setTheme((current) => (current === "dark" ? "light" : "dark"));
   }, []);
 
-  return { theme, toggleTheme };
+  return { theme, setTheme, toggleTheme };
 }
 
 /** Reveals `.reveal` elements once as they enter the viewport. */

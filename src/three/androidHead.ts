@@ -2,6 +2,9 @@ import * as THREE from "three";
 
 export type AndroidHandle = {
   setTheme: (theme: "dark" | "light") => void;
+  setWireframe: (wireframe: boolean) => void;
+  replayAssembly: () => void;
+  triggerPulse: () => void;
   dispose: () => void;
 };
 
@@ -871,6 +874,36 @@ export function createAndroidScene(
     if (reduceMotion) renderOnce();
   };
 
+  const setWireframe = (enabled: boolean) => {
+    const targets = [materials.armor, materials.armorLight, materials.face, materials.rubber];
+    targets.forEach((mat) => {
+      mat.wireframe = enabled;
+      mat.needsUpdate = true;
+    });
+    if (enabled) {
+      materials.visor.emissiveIntensity = 3.2;
+      pulse = Math.max(pulse, 0.7);
+    } else {
+      materials.visor.emissiveIntensity = 2.4;
+    }
+    if (reduceMotion) renderOnce();
+  };
+
+  const replayAssembly = () => {
+    if (reduceMotion) return;
+    started = true;
+    root.visible = true;
+    boot = 0;
+    pulse = 0.85;
+    pulseSweep = 0;
+  };
+
+  const triggerPulse = () => {
+    if (reduceMotion) return;
+    pulse = 1;
+    pulseSweep = 0;
+  };
+
   const dispose = () => {
     disposed = true;
     cancelAnimationFrame(frame);
@@ -903,5 +936,5 @@ export function createAndroidScene(
     renderer.domElement.remove();
   };
 
-  return { setTheme, dispose };
+  return { setTheme, setWireframe, replayAssembly, triggerPulse, dispose };
 }

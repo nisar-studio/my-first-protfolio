@@ -1,9 +1,11 @@
-import { BrainCircuit, Code2, Layers, Network, Sparkles, Wrench } from "lucide-react";
+import { useState } from "react";
+import { BrainCircuit, Code2, LayoutGrid, Layers, Network, Orbit, Sparkles, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { skillGroups } from "../data/profile";
-import { projects } from "../data/projects";
-import { Reveal } from "./Reveal";
+import { projects, type Project } from "../data/projects";
+import type { Theme } from "../lib/hooks";
 import { Section } from "./Section";
+import { SkillConstellation } from "./SkillConstellation";
 
 const icons: LucideIcon[] = [Code2, BrainCircuit, Network, Layers, Wrench];
 const accents = [
@@ -14,7 +16,14 @@ const accents = [
   "text-warn border-warn/30 bg-warn/10",
 ];
 
-export function Skills() {
+type Props = {
+  theme: Theme;
+  onOpenProject?: (project: Project) => void;
+};
+
+export function Skills({ theme, onOpenProject }: Props) {
+  const [view, setView] = useState<"sphere" | "grid">("sphere");
+
   return (
     <Section
       id="skills"
@@ -26,18 +35,56 @@ export function Skills() {
       }
       description="Every skill below is backed by real code — imported, tested, or deployed inside the repositories showcased on this page."
       aside={
-        <p className="max-w-[16rem] text-[0.72rem] leading-relaxed text-faint">
-          No fake percentage bars. Evidence lives in the architecture and test suites.
-        </p>
+        <div className="flex flex-col items-start gap-2.5 md:items-end">
+          <div
+            role="group"
+            aria-label="Skills view mode"
+            className="inline-flex rounded-full border border-line-strong bg-panel-strong/75 p-1 backdrop-blur-md"
+          >
+            <button
+              type="button"
+              aria-pressed={view === "sphere"}
+              onClick={() => setView("sphere")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[0.64rem] font-medium uppercase tracking-[0.08em] transition-colors ${
+                view === "sphere" ? "bg-violet-soft text-ink" : "text-muted hover:text-ink"
+              }`}
+            >
+              <Orbit aria-hidden="true" size={12} />
+              3D Sphere
+            </button>
+            <button
+              type="button"
+              aria-pressed={view === "grid"}
+              onClick={() => setView("grid")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[0.64rem] font-medium uppercase tracking-[0.08em] transition-colors ${
+                view === "grid" ? "bg-violet-soft text-ink" : "text-muted hover:text-ink"
+              }`}
+            >
+              <LayoutGrid aria-hidden="true" size={12} />
+              Grid
+            </button>
+          </div>
+          <p className="max-w-[16rem] text-[0.7rem] leading-relaxed text-faint md:text-right">
+            No fake percentage bars. Evidence lives in the architecture and test suites.
+          </p>
+        </div>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {skillGroups.map((group, index) => {
-          const Icon = icons[index] ?? Code2;
-          const accent = accents[index % accents.length];
-          return (
-            <Reveal key={group.title} delay={index * 55}>
-              <article className="panel spotlight-card group flex h-full flex-col p-6">
+      {view === "sphere" ? (
+        <div key="sphere" className="card-enter">
+          <SkillConstellation theme={theme} onOpenProject={onOpenProject} />
+        </div>
+      ) : (
+        <div key="grid" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {skillGroups.map((group, index) => {
+            const Icon = icons[index] ?? Code2;
+            const accent = accents[index % accents.length];
+            return (
+              <article
+                key={group.title}
+                style={{ animationDelay: `${index * 45}ms` }}
+                className="panel spotlight-card card-enter group flex h-full flex-col p-6"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="text-[0.98rem] font-semibold tracking-[-0.015em] text-ink">
@@ -59,12 +106,13 @@ export function Skills() {
                   ))}
                 </ul>
               </article>
-            </Reveal>
-          );
-        })}
+            );
+          })}
 
-        <Reveal delay={290}>
-          <aside className="panel spotlight-card relative flex h-full flex-col justify-between gap-6 overflow-hidden border-violet/30 p-6">
+          <aside
+            style={{ animationDelay: "240ms" }}
+            className="panel spotlight-card card-enter relative flex h-full flex-col justify-between gap-6 overflow-hidden border-violet/30 p-6"
+          >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(95%_90%_at_0%_0%,color-mix(in_srgb,var(--violet)_20%,transparent),transparent_65%),radial-gradient(80%_75%_at_100%_100%,color-mix(in_srgb,var(--cyan)_12%,transparent),transparent_65%)]"
@@ -83,8 +131,8 @@ export function Skills() {
               Everything else above powers one of the {projects.length} curated projects below.
             </p>
           </aside>
-        </Reveal>
-      </div>
+        </div>
+      )}
     </Section>
   );
 }

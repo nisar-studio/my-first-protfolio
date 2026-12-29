@@ -11,7 +11,8 @@ import {
   Send,
 } from "lucide-react";
 import { profile } from "../data/profile";
-import { useCopyToClipboard } from "../lib/hooks";
+import { useCopyToClipboard, type Theme } from "../lib/hooks";
+import { ContactOrb } from "./ContactOrb";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
@@ -43,11 +44,16 @@ function buildMailto(values: Fields) {
   return `mailto:${profile.email}?subject=${subject}&body=${body}`;
 }
 
-export function Contact() {
+type ContactProps = {
+  theme: Theme;
+};
+
+export function Contact({ theme }: ContactProps) {
   const [values, setValues] = useState<Fields>(emptyFields);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "invalid" | "handoff">("idle");
   const [draftHref, setDraftHref] = useState("");
+  const [orbPulse, setOrbPulse] = useState(0);
   const { copied, copy } = useCopyToClipboard();
   const { copied: messageCopied, copy: copyMessage } = useCopyToClipboard();
   const handoffHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -94,6 +100,7 @@ export function Contact() {
     const href = buildMailto(values);
     setDraftHref(href);
     setStatus("handoff");
+    setOrbPulse((k) => k + 1);
     window.location.href = href;
   };
 
@@ -139,6 +146,7 @@ export function Contact() {
         </>
       }
       description="I'm open to AI/ML internships, freelance builds and open-source collaboration. If you have a problem worth a careful technical answer, I'd like to hear it."
+      aside={<ContactOrb theme={theme} pulseKey={orbPulse} />}
     >
       <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         <Reveal>
@@ -175,7 +183,10 @@ export function Contact() {
                     {label === "Email" ? (
                       <button
                         type="button"
-                        onClick={() => copy(profile.email)}
+                        onClick={() => {
+                          void copy(profile.email);
+                          setOrbPulse((k) => k + 1);
+                        }}
                         className="icon-link h-8 w-8"
                         aria-label={copied ? "Email address copied" : "Copy email address"}
                       >

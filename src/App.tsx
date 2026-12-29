@@ -13,6 +13,7 @@ import { IntroScreen } from "./components/IntroScreen";
 import { Navbar } from "./components/Navbar";
 import { NeuralCanvas } from "./components/NeuralCanvas";
 import { NotFound } from "./components/NotFound";
+import { PortfolioTerminal } from "./components/PortfolioTerminal";
 import { ProjectModal } from "./components/ProjectModal";
 import { Projects } from "./components/Projects";
 import { ScrollRail } from "./components/ScrollRail";
@@ -49,9 +50,10 @@ function shouldPlayIntro() {
 }
 
 export default function App() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme, toggleTheme } = useTheme();
   const [introPlaying, setIntroPlaying] = useState(() => isKnownPath && shouldPlayIntro());
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
   const [quickProject, setQuickProject] = useState<Project | null>(null);
 
   useRevealOnScroll();
@@ -73,6 +75,7 @@ export default function App() {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        setTerminalOpen(false);
         setPaletteOpen((open) => !open);
       }
     };
@@ -81,7 +84,15 @@ export default function App() {
   }, []);
 
   const closePalette = useCallback(() => setPaletteOpen(false), []);
-  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  const openPalette = useCallback(() => {
+    setTerminalOpen(false);
+    setPaletteOpen(true);
+  }, []);
+  const openTerminal = useCallback(() => {
+    setPaletteOpen(false);
+    setTerminalOpen(true);
+  }, []);
+  const closeTerminal = useCallback(() => setTerminalOpen(false), []);
   const closeQuickProject = useCallback(() => setQuickProject(null), []);
 
   if (!isKnownPath) {
@@ -112,14 +123,14 @@ export default function App() {
       <Navbar theme={theme} onToggleTheme={toggleTheme} onOpenPalette={openPalette} />
       <ScrollRail />
       <main id="main" className="relative z-10">
-        <Hero theme={theme} />
+        <Hero theme={theme} onOpenTerminal={openTerminal} />
         <About />
-        <Skills />
+        <Skills theme={theme} onOpenProject={setQuickProject} />
         <Projects />
         <Exploring />
         <Credentials />
         <GitHubSection />
-        <Contact />
+        <Contact theme={theme} />
       </main>
       <div className="relative z-10">
         <Footer />
@@ -130,6 +141,14 @@ export default function App() {
         onClose={closePalette}
         theme={theme}
         onToggleTheme={toggleTheme}
+        onOpenProject={setQuickProject}
+        onOpenTerminal={openTerminal}
+      />
+      <PortfolioTerminal
+        open={terminalOpen}
+        onClose={closeTerminal}
+        theme={theme}
+        onSetTheme={setTheme}
         onOpenProject={setQuickProject}
       />
       {introPlaying && <IntroScreen onDone={() => setIntroPlaying(false)} />}

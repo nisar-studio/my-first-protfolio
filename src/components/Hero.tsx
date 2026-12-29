@@ -1,9 +1,20 @@
-import { useEffect, useRef } from "react";
-import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Github,
+  Grid3X3,
+  Linkedin,
+  Mail,
+  RefreshCw,
+  Sparkles,
+  Terminal,
+  Zap,
+} from "lucide-react";
 import { profile } from "../data/profile";
 import { featuredProjects, projects } from "../data/projects";
 import type { Theme } from "../lib/hooks";
-import { AndroidStage } from "./AndroidStage";
+import { AndroidStage, type AndroidStageRef } from "./AndroidStage";
 import { CountUp, Magnetic, RotatingRole } from "./MotionWidgets";
 import { Reveal } from "./Reveal";
 
@@ -37,13 +48,31 @@ const tickerItems = [
 
 type Props = {
   theme: Theme;
+  onOpenTerminal?: () => void;
 };
 
-export function Hero({ theme }: Props) {
+export function Hero({ theme, onOpenTerminal }: Props) {
   const featuredName = featuredProjects[0]?.name ?? "Football Vision";
   const liveCount = projects.filter((p) => p.live).length;
   const stageParallaxRef = useRef<HTMLDivElement>(null);
   const copyParallaxRef = useRef<HTMLDivElement>(null);
+  const androidRef = useRef<AndroidStageRef>(null);
+  const [wireframe, setWireframe] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduceMotion(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => setReduceMotion(event.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const toggleWireframe = () => {
+    const next = !wireframe;
+    setWireframe(next);
+    androidRef.current?.setWireframe(next);
+  };
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -167,6 +196,17 @@ export function Hero({ theme }: Props) {
                   <ArrowUpRight aria-hidden="true" size={16} />
                 </a>
               </Magnetic>
+              {onOpenTerminal ? (
+                <button
+                  type="button"
+                  onClick={onOpenTerminal}
+                  className="inline-flex h-[2.75rem] items-center gap-1.5 rounded-full border border-line-strong bg-panel-strong/65 px-3.5 font-mono text-[0.7rem] font-medium uppercase tracking-[0.08em] text-muted backdrop-blur-md transition-colors hover:border-cyan/50 hover:bg-cyan/10 hover:text-cyan"
+                  aria-label="Open interactive portfolio terminal"
+                >
+                  <Terminal aria-hidden="true" size={13} />
+                  CLI
+                </button>
+              ) : null}
               <ul className="ml-1 flex items-center gap-1.5" aria-label="Social links">
                 {socials.map(({ label, href, Icon }) => (
                   <li key={label}>
@@ -236,7 +276,49 @@ export function Hero({ theme }: Props) {
             >
               Click to pulse
             </div>
-            <AndroidStage theme={theme} className="relative z-10 h-full w-full" />
+            <AndroidStage ref={androidRef} theme={theme} className="relative z-10 h-full w-full" />
+          </div>
+          <div
+            role="toolbar"
+            aria-label="3D model controls"
+            onClick={(event) => event.stopPropagation()}
+            onPointerDown={(event) => event.stopPropagation()}
+            className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line-strong bg-bg-soft/95 p-1 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.72)] backdrop-blur-xl"
+          >
+            <button
+              type="button"
+              disabled={reduceMotion}
+              onClick={() => androidRef.current?.replayAssembly()}
+              title={reduceMotion ? "Disabled under reduced motion" : "Replay 3D assembly animation"}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-ink transition-colors hover:bg-panel-strong disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <RefreshCw aria-hidden="true" size={11} />
+              Assemble
+            </button>
+            <button
+              type="button"
+              disabled={reduceMotion}
+              onClick={() => androidRef.current?.triggerPulse()}
+              title={reduceMotion ? "Disabled under reduced motion" : "Trigger holographic shockwave pulse"}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-ink transition-colors hover:bg-cyan/15 hover:text-cyan disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <Zap aria-hidden="true" size={11} />
+              Pulse
+            </button>
+            <button
+              type="button"
+              aria-pressed={wireframe}
+              onClick={toggleWireframe}
+              title="Toggle 3D wireframe mesh"
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] transition-colors ${
+                wireframe
+                  ? "bg-violet-soft text-violet shadow-[inset_0_0_0_1px_rgba(155,130,255,0.5)]"
+                  : "text-ink hover:bg-panel-strong"
+              }`}
+            >
+              <Grid3X3 aria-hidden="true" size={11} />
+              Wireframe
+            </button>
           </div>
         </Reveal>
       </div>

@@ -1,7 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { Theme } from "../lib/hooks";
 import type { AndroidHandle } from "../three/androidHead";
 import { RobotVisual } from "./RobotVisual";
+
+export type AndroidStageRef = {
+  setWireframe: (enabled: boolean) => void;
+  replayAssembly: () => void;
+  triggerPulse: () => void;
+};
 
 type Props = {
   theme: Theme;
@@ -12,13 +18,26 @@ type Props = {
  * Live 3D android. The WebGL scene module is loaded lazily so three.js never
  * blocks first paint, and the canvas fades in once the first frame is ready.
  */
-export function AndroidStage({ theme, className }: Props) {
+export const AndroidStage = forwardRef<AndroidStageRef, Props>(function AndroidStage(
+  { theme, className },
+  ref,
+) {
   const hostRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<AndroidHandle | null>(null);
   const themeRef = useRef(theme);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
   themeRef.current = theme;
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      setWireframe: (enabled) => handleRef.current?.setWireframe(enabled),
+      replayAssembly: () => handleRef.current?.replayAssembly(),
+      triggerPulse: () => handleRef.current?.triggerPulse(),
+    }),
+    [],
+  );
 
   useEffect(() => {
     const host = hostRef.current;
@@ -53,7 +72,6 @@ export function AndroidStage({ theme, className }: Props) {
     handleRef.current?.setTheme(theme);
   }, [theme]);
 
-  // Without WebGL the illustrated robot keeps the hero complete.
   if (status === "failed") return <RobotVisual />;
 
   return (
@@ -64,4 +82,4 @@ export function AndroidStage({ theme, className }: Props) {
       className={`android-stage ${status === "ready" ? "is-ready" : ""} ${className ?? ""}`}
     />
   );
-}
+});

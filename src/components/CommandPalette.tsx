@@ -12,6 +12,7 @@ import {
   Search,
   Sparkles,
   Sun,
+  Terminal,
   X,
 } from "lucide-react";
 import { profile } from "../data/profile";
@@ -34,6 +35,7 @@ type Props = {
   theme: Theme;
   onToggleTheme: () => void;
   onOpenProject: (project: Project) => void;
+  onOpenTerminal?: () => void;
 };
 
 const navTargets = [
@@ -47,7 +49,14 @@ const navTargets = [
   { id: "contact", label: "Contact", sub: "Send an email or copy address" },
 ];
 
-export function CommandPalette({ open, onClose, theme, onToggleTheme, onOpenProject }: Props) {
+export function CommandPalette({
+  open,
+  onClose,
+  theme,
+  onToggleTheme,
+  onOpenProject,
+  onOpenTerminal,
+}: Props) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -114,6 +123,23 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme, onOpenProj
     }));
 
     const quickActions: Action[] = [
+      ...(onOpenTerminal
+        ? [
+            {
+              id: "open-terminal",
+              group: "Quick Actions" as const,
+              title: "Open interactive terminal",
+              subtitle: "Local portfolio CLI shell (help, projects, open, theme)",
+              keywords: "cli shell console command",
+              Icon: Terminal,
+              run: () => {
+                restoreFocusRef.current = false;
+                onClose();
+                window.setTimeout(() => onOpenTerminal(), 0);
+              },
+            },
+          ]
+        : []),
       {
         id: "toggle-theme",
         group: "Quick Actions",
@@ -171,7 +197,7 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme, onOpenProj
     ];
 
     return [...quickActions, ...projectActions, ...navActions];
-  }, [theme, onToggleTheme, onClose, onOpenProject, copied, copy]);
+  }, [theme, onToggleTheme, onClose, onOpenProject, onOpenTerminal, copied, copy]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
