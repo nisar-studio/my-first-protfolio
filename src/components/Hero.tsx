@@ -1,8 +1,10 @@
+import { useEffect, useRef } from "react";
 import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail, Sparkles } from "lucide-react";
 import { profile } from "../data/profile";
 import { featuredProjects } from "../data/projects";
 import type { Theme } from "../lib/hooks";
 import { AndroidStage } from "./AndroidStage";
+import { CountUp, Magnetic, RotatingRole } from "./MotionWidgets";
 import { Reveal } from "./Reveal";
 
 const socials = [
@@ -11,11 +13,11 @@ const socials = [
   { label: "Email", href: `mailto:${profile.email}`, Icon: Mail },
 ];
 
-const proofStats = [
-  { value: "104 / 2,500+", label: "Tech Zephyr 4.0 · IIT BBS" },
-  { value: "Final Round", label: "ChronoForge · NITK Surathkal" },
-  { value: "4 Live", label: "Deployed AI apps" },
-  { value: "315+", label: "Automated tests" },
+const roles = [
+  "AI & ML Engineer",
+  "Agentic Systems Builder",
+  "3D Web & Full-Stack Dev",
+  "Grounded RAG Architect",
 ];
 
 const tickerItems = [
@@ -39,6 +41,36 @@ type Props = {
 
 export function Hero({ theme }: Props) {
   const featuredName = featuredProjects[0]?.name ?? "Football Vision";
+  const stageParallaxRef = useRef<HTMLDivElement>(null);
+  const copyParallaxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = Math.min(window.scrollY, 900);
+      const ratio = y / 900;
+      if (stageParallaxRef.current) {
+        stageParallaxRef.current.style.transform = `translate3d(0, ${(y * 0.14).toFixed(1)}px, 0) scale(${(1 - ratio * 0.05).toFixed(3)})`;
+      }
+      if (copyParallaxRef.current) {
+        copyParallaxRef.current.style.transform = `translate3d(0, ${(y * 0.06).toFixed(1)}px, 0)`;
+        copyParallaxRef.current.style.opacity = `${Math.max(0.18, 1 - ratio * 0.85).toFixed(3)}`;
+      }
+    };
+    const onScroll = () => {
+      if (raf === 0) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   return (
     <section
@@ -47,14 +79,14 @@ export function Hero({ theme }: Props) {
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-28 pb-6 md:pt-32"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="bg-grid mask-fade absolute inset-0 opacity-65" />
+        <div className="bg-grid mask-fade absolute inset-0 opacity-60" />
         <div className="hero-aurora absolute left-[68%] top-[44%] h-[42rem] w-[42rem] -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute -left-24 top-[18%] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(155,130,255,0.12),transparent_66%)] blur-3xl" />
         <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent to-bg" />
       </div>
 
       <div className="shell relative grid w-full flex-1 items-center gap-6 py-4 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6">
-        <div className="hero-copy order-last lg:order-first">
+        <div ref={copyParallaxRef} className="hero-copy order-last will-change-transform lg:order-first">
           <Reveal>
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-panel-strong/80 px-3.5 py-1.5 text-[0.72rem] font-medium text-ink/90 shadow-[inset_0_1px_0_var(--specular)] backdrop-blur-md">
@@ -83,9 +115,7 @@ export function Hero({ theme }: Props) {
             <p className="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted">
               <span className="font-semibold text-ink">{profile.name}</span>
               <span aria-hidden="true" className="text-line-strong">/</span>
-              <span>AI &amp; ML Engineer</span>
-              <span aria-hidden="true" className="hidden text-line-strong sm:inline">/</span>
-              <span className="hidden sm:inline">Full-Stack</span>
+              <RotatingRole roles={roles} />
             </p>
           </Reveal>
 
@@ -117,18 +147,22 @@ export function Hero({ theme }: Props) {
 
           <Reveal delay={250}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a href="#projects" className="btn btn-primary group">
-                Explore My Work
-                <ArrowRight
-                  aria-hidden="true"
-                  size={16}
-                  className="transition-transform duration-200 group-hover:translate-x-0.5"
-                />
-              </a>
-              <a href="#contact" className="btn btn-ghost">
-                Get in Touch
-                <ArrowUpRight aria-hidden="true" size={16} />
-              </a>
+              <Magnetic>
+                <a href="#projects" className="btn btn-primary btn-pulse-aura group">
+                  Explore My Work
+                  <ArrowRight
+                    aria-hidden="true"
+                    size={16}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5"
+                  />
+                </a>
+              </Magnetic>
+              <Magnetic strength={0.16}>
+                <a href="#contact" className="btn btn-ghost">
+                  Get in Touch
+                  <ArrowUpRight aria-hidden="true" size={16} />
+                </a>
+              </Magnetic>
               <ul className="ml-1 flex items-center gap-1.5" aria-label="Social links">
                 {socials.map(({ label, href, Icon }) => (
                   <li key={label}>
@@ -149,35 +183,54 @@ export function Hero({ theme }: Props) {
 
           <Reveal delay={310}>
             <dl className="mt-10 grid grid-cols-2 gap-3 border-t border-line pt-6 sm:grid-cols-4">
-              {proofStats.map((stat) => (
-                <div key={stat.label} className="min-w-0">
-                  <dt className="sr-only">{stat.label}</dt>
-                  <dd className="tabular text-[1.02rem] font-semibold tracking-[-0.025em] text-ink sm:text-[1.08rem]">
-                    {stat.value}
-                  </dd>
-                  <p className="mt-0.5 text-[0.68rem] leading-snug text-faint">{stat.label}</p>
-                </div>
-              ))}
+              <div className="min-w-0">
+                <dt className="sr-only">Tech Zephyr 4.0 · IIT Bhubaneswar</dt>
+                <dd className="tabular text-[1.02rem] font-semibold tracking-[-0.025em] text-ink sm:text-[1.08rem]">
+                  <CountUp to={104} durationMs={1200} /> / 2,500+
+                </dd>
+                <p className="mt-0.5 text-[0.68rem] leading-snug text-faint">Tech Zephyr 4.0 · IIT BBS</p>
+              </div>
+              <div className="min-w-0">
+                <dt className="sr-only">ChronoForge 2026 · NITK Surathkal</dt>
+                <dd className="tabular text-[1.02rem] font-semibold tracking-[-0.025em] text-ink sm:text-[1.08rem]">
+                  Final Round
+                </dd>
+                <p className="mt-0.5 text-[0.68rem] leading-snug text-faint">ChronoForge · NITK Surathkal</p>
+              </div>
+              <div className="min-w-0">
+                <dt className="sr-only">Deployed AI apps</dt>
+                <dd className="tabular text-[1.02rem] font-semibold tracking-[-0.025em] text-ink sm:text-[1.08rem]">
+                  <CountUp to={4} durationMs={900} suffix=" Live" />
+                </dd>
+                <p className="mt-0.5 text-[0.68rem] leading-snug text-faint">Deployed AI apps</p>
+              </div>
+              <div className="min-w-0">
+                <dt className="sr-only">Automated tests</dt>
+                <dd className="tabular text-[1.02rem] font-semibold tracking-[-0.025em] text-ink sm:text-[1.08rem]">
+                  <CountUp to={315} durationMs={1400} suffix="+" />
+                </dd>
+                <p className="mt-0.5 text-[0.68rem] leading-snug text-faint">Automated tests</p>
+              </div>
             </dl>
           </Reveal>
         </div>
 
         <Reveal delay={60} className="relative order-first lg:order-last">
-          <div className="hero-stage">
+          <div ref={stageParallaxRef} className="hero-stage cursor-pointer will-change-transform">
             <div aria-hidden="true" className="hero-orbit" />
             <div aria-hidden="true" className="hero-orbit hero-orbit--inner" />
             <div
               aria-hidden="true"
               className="pointer-events-none absolute left-4 top-5 hidden items-center gap-2 font-mono text-[0.58rem] uppercase tracking-[0.22em] text-faint sm:flex"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan" />
               MN.OS // 01
             </div>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute right-4 top-5 hidden font-mono text-[0.58rem] uppercase tracking-[0.22em] text-faint sm:block"
             >
-              WebGL Studio
+              Click to pulse
             </div>
             <AndroidStage theme={theme} className="relative z-10 h-full w-full" />
           </div>

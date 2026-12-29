@@ -542,8 +542,64 @@ export function createAndroidScene(
   halo.position.set(0, -0.1, -1.6);
   scene.add(halo);
 
+  // Two tilted 3D orbital rings of glowing particles around the android bust.
+  const orbitGroup = new THREE.Group();
+  orbitGroup.position.set(0, -0.05, 0);
+  root.add(orbitGroup);
+
+  const ringPoints: THREE.Points[] = [];
+  const createOrbitRing = (
+    count: number,
+    radius: number,
+    colorHex: number,
+    tiltX: number,
+    tiltZ: number,
+    size: number,
+  ) => {
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i += 1) {
+      const angle = (i / count) * Math.PI * 2;
+      const jitter = (Math.sin(i * 17.3) * 0.045);
+      positions[i * 3] = Math.cos(angle) * (radius + jitter);
+      positions[i * 3 + 1] = Math.sin(i * 9.7) * 0.06;
+      positions[i * 3 + 2] = Math.sin(angle) * (radius + jitter);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({
+      color: colorHex,
+      size,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+    const pts = new THREE.Points(geo, mat);
+    pts.rotation.set(tiltX, 0, tiltZ);
+    orbitGroup.add(pts);
+    ringPoints.push(pts);
+    return mat;
+  };
+
+  const orbitMatViolet = createOrbitRing(36, 1.05, 0x9b82ff, 0.36, 0.16, 0.036);
+  const orbitMatCyan = createOrbitRing(28, 1.24, 0x4de8d9, -0.28, -0.22, 0.032);
+
+  // Subtle floating orbital torus hairline for depth parallax.
+  const orbitTrackMat = new THREE.MeshBasicMaterial({
+    color: 0x9b82ff,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const orbitTrack = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.004, 6, 96), orbitTrackMat);
+  orbitTrack.rotation.set(Math.PI / 2 - 0.32, 0.14, 0);
+  orbitGroup.add(orbitTrack);
+
   // ------------------------------------------------------------------- frame
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  let pulse = 0;
+  let pulseSweep = -1;
   const onPointerMove = (event: PointerEvent) => {
     const rect = host.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
@@ -554,9 +610,15 @@ export function createAndroidScene(
     pointer.tx = 0;
     pointer.ty = 0;
   };
+  const onClick = () => {
+    if (reduceMotion) return;
+    pulse = 1;
+    pulseSweep = 0;
+  };
   if (!reduceMotion) {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     host.addEventListener("pointerleave", onPointerLeave);
+    host.addEventListener("pointerdown", onClick, { passive: true });
   }
 
   let disposed = false;
@@ -594,27 +656,62 @@ export function createAndroidScene(
       part.glow?.(easeOutCubic(clamp01((boot - 0.62) / 0.38)));
     }
 
-    haloMaterial.opacity = easeOutCubic(clamp01((boot - 0.3) / 0.7)) * themeConfig.haloOpacity;
-    bloomMaterial.opacity = easeOutCubic(clamp01((boot - 0.62) / 0.38)) * themeConfig.bloomOpacity;
+    const breath = reduceMotion ? 0 : Math.sin(time * 2.1) * 0.5 + 0.5;
+    pulse = Math.max(0, pulse - delta * 1.45);
+    const bootEase = easeOutCubic(clamp01((boot - 0.3) / 0.7));
+
+    haloMaterial.opacity = bootEase * themeConfig.haloOpacity * (0.9 + breath * 0.22 + pulse * 0.65);
+    bloomMaterial.opacity =
+      easeOutCubic(clamp01((boot - 0.62) / 0.38)) *
+      themeConfig.bloomOpacity *
+      (0.88 + breath * 0.2 + pulse * 0.75);
+
+    if (boot >= 0.62 && !reduceMotion) {
+      materials.visor.emissiveIntensity =
+        easeOutCubic(clamp01((boot - 0.62) / 0.38)) * (2.4 + breath * 0.45 + pulse * 1.9);
+    }
+
+    orbitMatViolet.opacity = bootEase * (isDark ? 0.85 : 0.48) * (0.85 + pulse * 0.5);
+    orbitMatCyan.opacity = bootEase * (isDark ? 0.8 : 0.45) * (0.85 + pulse * 0.5);
+    orbitTrackMat.opacity = bootEase * (isDark ? 0.16 : 0.12);
 
     // Idle drift + pointer parallax, both frame-rate independent.
-    pointer.x += (pointer.tx - pointer.x) * Math.min(1, delta * 3.2);
-    pointer.y += (pointer.ty - pointer.y) * Math.min(1, delta * 3.2);
+    pointer.x += (pointer.tx - pointer.x) * Math.min(1, delta * 4.2);
+    pointer.y += (pointer.ty - pointer.y) * Math.min(1, delta * 4.2);
 
     const idle = reduceMotion ? 0 : 1;
-    head.rotation.y = pointer.x * 0.34 * idle + Math.sin(time * 0.42) * 0.05 * idle;
-    head.rotation.x = -pointer.y * 0.16 * idle + Math.sin(time * 0.61) * 0.028 * idle;
-    head.position.y = Math.sin(time * 0.8) * 0.022 * idle;
-    root.rotation.y = -0.22 + pointer.x * 0.07 * idle;
+    head.rotation.y = pointer.x * 0.42 * idle + Math.sin(time * 0.52) * 0.08 * idle;
+    head.rotation.x = -pointer.y * 0.2 * idle + Math.sin(time * 0.72) * 0.04 * idle;
+    head.position.y = Math.sin(time * 1.05) * 0.036 * idle;
+    root.rotation.y = -0.2 + pointer.x * 0.09 * idle;
+    root.scale.setScalar(1 + pulse * 0.032 * idle);
 
-    // Scan sweep runs a few seconds after the boot, then repeats slowly.
-    const sweepCycle = (time - BOOT_SECONDS) % 6.5;
-    if (!reduceMotion && boot >= 1 && sweepCycle > 0 && sweepCycle < 1.5) {
-      const t = sweepCycle / 1.5;
-      sweep.position.y = 0.55 - t * 1.2;
-      sweepMaterial.opacity = Math.sin(t * Math.PI) * themeConfig.sweepOpacity;
+    if (ringPoints.length === 2) {
+      ringPoints[0].rotation.y = time * 0.22 * idle + pointer.x * 0.12 * idle;
+      ringPoints[1].rotation.y = -time * 0.16 * idle - pointer.x * 0.08 * idle;
+      orbitTrack.rotation.z = time * 0.09 * idle;
+    }
+
+    // Scan sweep runs every 5s after boot, or immediately on click/tap pulse.
+    if (pulseSweep >= 0) {
+      pulseSweep += delta;
+      if (pulseSweep < 0.85) {
+        const t = pulseSweep / 0.85;
+        sweep.position.y = 0.55 - t * 1.2;
+        sweepMaterial.opacity = Math.sin(t * Math.PI) * (themeConfig.sweepOpacity + 0.35);
+      } else {
+        pulseSweep = -1;
+        sweepMaterial.opacity = 0;
+      }
     } else {
-      sweepMaterial.opacity = 0;
+      const sweepCycle = (time - BOOT_SECONDS) % 5.0;
+      if (!reduceMotion && boot >= 1 && sweepCycle > 0 && sweepCycle < 1.35) {
+        const t = sweepCycle / 1.35;
+        sweep.position.y = 0.55 - t * 1.2;
+        sweepMaterial.opacity = Math.sin(t * Math.PI) * themeConfig.sweepOpacity;
+      } else {
+        sweepMaterial.opacity = 0;
+      }
     }
   };
 
@@ -676,6 +773,17 @@ export function createAndroidScene(
   renderer.domElement.addEventListener("webglcontextlost", onContextLost);
   renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
 
+  const syncOrbitTheme = () => {
+    orbitMatViolet.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+    orbitMatCyan.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+    orbitMatViolet.color.setHex(isDark ? 0x9b82ff : 0x5a34e8);
+    orbitMatCyan.color.setHex(isDark ? 0x4de8d9 : 0x07857c);
+    orbitTrackMat.color.setHex(isDark ? 0x9b82ff : 0x5a34e8);
+    orbitMatViolet.needsUpdate = true;
+    orbitMatCyan.needsUpdate = true;
+  };
+  syncOrbitTheme();
+
   if (reduceMotion) renderOnce();
   else render();
 
@@ -702,6 +810,7 @@ export function createAndroidScene(
         scene.environment = env;
       }
     }
+    syncOrbitTheme();
     if (reduceMotion) renderOnce();
   };
 
@@ -711,6 +820,7 @@ export function createAndroidScene(
     observer.disconnect();
     window.removeEventListener("pointermove", onPointerMove);
     host.removeEventListener("pointerleave", onPointerLeave);
+    host.removeEventListener("pointerdown", onClick);
     renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
     renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
     const disposedMaterials = new Set<THREE.Material>();

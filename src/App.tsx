@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { About } from "./components/About";
 import { Contact } from "./components/Contact";
 import { Credentials } from "./components/Credentials";
+import { CursorAura } from "./components/CursorAura";
 import { Exploring } from "./components/Exploring";
 import { Footer } from "./components/Footer";
 import { GitHubSection } from "./components/GitHubSection";
 import { Hero } from "./components/Hero";
 import { IntroScreen } from "./components/IntroScreen";
 import { Navbar } from "./components/Navbar";
+import { NeuralCanvas } from "./components/NeuralCanvas";
 import { NotFound } from "./components/NotFound";
 import { Projects } from "./components/Projects";
 import { Skills } from "./components/Skills";
@@ -82,8 +84,10 @@ export default function App() {
       >
         Skip to content
       </a>
+      <NeuralCanvas theme={theme} />
+      <CursorAura />
       <Navbar theme={theme} onToggleTheme={toggleTheme} />
-      <main id="main">
+      <main id="main" className="relative z-10">
         <Hero theme={theme} />
         <About />
         <Skills />
@@ -93,7 +97,9 @@ export default function App() {
         <GitHubSection />
         <Contact />
       </main>
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
       {introPlaying && <IntroScreen onDone={() => setIntroPlaying(false)} />}
     </>
   );

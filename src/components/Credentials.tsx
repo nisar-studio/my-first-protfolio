@@ -1,5 +1,6 @@
 import { ArrowUpRight, Award, GraduationCap, Sparkles, Trophy } from "lucide-react";
 import { credentials, type Credential } from "../data/profile";
+import { CountUp } from "./MotionWidgets";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
@@ -38,7 +39,10 @@ export function Credentials() {
             const isZephyr = item.title.includes("Tech Zephyr");
             return (
               <Reveal key={item.title} delay={index * 70}>
-                <article className="panel spotlight-card relative flex h-full flex-col justify-between gap-5 overflow-hidden border-warn/25 p-6 sm:p-7">
+                <article
+                  data-tilt-max="3.2"
+                  className="panel spotlight-card tilt-card relative flex h-full flex-col justify-between gap-5 overflow-hidden border-warn/25 p-6 sm:p-7"
+                >
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(85%_85%_at_100%_0%,color-mix(in_srgb,var(--warn)_14%,transparent),transparent_65%)]"
@@ -52,7 +56,13 @@ export function Credentials() {
                       <span className="tabular font-mono text-[0.68rem] text-muted">{item.meta}</span>
                     </div>
                     <p className="tabular mt-5 text-3xl font-medium tracking-[-0.04em] text-ink sm:text-[2.1rem]">
-                      {isZephyr ? "104 / 2,500+" : "Team Lead"}
+                      {isZephyr ? (
+                        <>
+                          <CountUp to={104} durationMs={1200} /> / 2,500+
+                        </>
+                      ) : (
+                        "Team Lead"
+                      )}
                     </p>
                     <p className="mt-1 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-warn/90">
                       {isZephyr ? "Teams selected · IIT Bhubaneswar" : "IET, NITK Surathkal · Team Nexora"}

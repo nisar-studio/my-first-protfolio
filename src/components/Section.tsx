@@ -27,7 +27,7 @@ export function Section({
           <div className="relative flex flex-col gap-5 border-t border-line pt-8 md:flex-row md:items-end md:justify-between">
             <span
               aria-hidden="true"
-              className="absolute left-0 top-[-1px] h-[1px] w-28 bg-gradient-to-r from-violet via-cyan to-transparent"
+              className="section-rule absolute left-0 top-[-1px] h-[1.5px] w-36 bg-gradient-to-r from-violet via-cyan to-transparent"
             />
             <div className="max-w-2xl">
               <p className="eyebrow">{eyebrow}</p>

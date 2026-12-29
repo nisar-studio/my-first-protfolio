@@ -58,7 +58,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+      className="modal-backdrop-in fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-0 backdrop-blur-md sm:items-center sm:p-6"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -68,7 +68,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-modal-title"
-        className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-2xl border border-line bg-bg shadow-[0_-20px_80px_rgba(0,0,0,0.5)] sm:rounded-2xl"
+        className="modal-panel-in relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-2xl border border-line-strong bg-bg shadow-[0_-20px_80px_rgba(0,0,0,0.55)] sm:rounded-2xl"
       >
         <div className="relative">
           <div className="aspect-[16/10] w-full overflow-hidden border-b border-line bg-[#0a0a12] sm:aspect-[16/7]">

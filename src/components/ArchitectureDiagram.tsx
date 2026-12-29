@@ -155,11 +155,21 @@ export function ArchitectureDiagram({
                     d={d}
                     fill="none"
                     stroke={stroke}
-                    strokeOpacity={edge.tone ? 0.72 : 0.45}
-                    strokeWidth="1.4"
-                    strokeDasharray={edge.dashed ? "4 3" : undefined}
+                    strokeOpacity={edge.tone ? 0.78 : 0.5}
+                    strokeWidth="1.45"
+                    className={edge.dashed ? "arch-flow" : undefined}
                     markerEnd={`url(#${marker})`}
                   />
+                  {!edge.dashed ? (
+                    <path
+                      d={d}
+                      fill="none"
+                      stroke={stroke}
+                      strokeOpacity="0.45"
+                      strokeWidth="1.6"
+                      className="arch-flow"
+                    />
+                  ) : null}
                   {edge.label ? (
                     <g>
                       <rect

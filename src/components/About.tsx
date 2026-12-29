@@ -1,15 +1,16 @@
 import { ArrowUpRight, Check, Copy, Github, GraduationCap, Linkedin, Mail, MapPin, Sparkles, Trophy } from "lucide-react";
 import { about, profile } from "../data/profile";
 import { useCopyToClipboard } from "../lib/hooks";
+import { CountUp } from "./MotionWidgets";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 const infoIcons = [MapPin, GraduationCap, Sparkles, Trophy];
 
 const quickMetrics = [
-  { value: "11", label: "Public GitHub repos", detail: "End-to-end builds with source & docs" },
-  { value: "9", label: "Curated case studies", detail: "Each paired with architecture diagrams" },
-  { value: "5", label: "Hackathons & challenges", detail: "IIT BBS, NITK Surathkal & more" },
+  { value: 11, label: "Public GitHub repos", detail: "End-to-end builds with source & docs" },
+  { value: 9, label: "Curated case studies", detail: "Each paired with architecture diagrams" },
+  { value: 5, label: "Hackathons & challenges", detail: "IIT BBS, NITK Surathkal & more" },
 ];
 
 export function About() {
@@ -99,7 +100,7 @@ export function About() {
 
         {/* Identity Card */}
         <Reveal delay={100} className="lg:col-span-5">
-          <aside aria-label="Profile details" className="panel spotlight-card flex h-full flex-col overflow-hidden">
+          <aside aria-label="Profile details" className="panel spotlight-card tilt-card flex h-full flex-col overflow-hidden" data-tilt-max="3">
             <div className="relative border-b border-line p-6">
               <div
                 aria-hidden="true"
@@ -163,9 +164,9 @@ export function About() {
         {/* Bottom 3-stat bento strip */}
         {quickMetrics.map((metric, index) => (
           <Reveal key={metric.label} delay={140 + index * 60} className="lg:col-span-4">
-            <div className="panel spotlight-card flex h-full items-center gap-4 px-6 py-5">
+            <div className="panel spotlight-card tilt-card flex h-full items-center gap-4 px-6 py-5" data-tilt-max="3.5">
               <span className="tabular text-3xl font-medium tracking-[-0.04em] text-ink">
-                {metric.value}
+                <CountUp to={metric.value} durationMs={1100} />
               </span>
               <div className="min-w-0 border-l border-line pl-4">
                 <p className="text-[0.82rem] font-medium text-ink/90">{metric.label}</p>

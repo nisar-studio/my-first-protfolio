@@ -32,7 +32,10 @@ function ProjectTags({ project }: { project: Project }) {
     <div className="flex flex-wrap items-center gap-1.5">
       {project.live ? (
         <span className="inline-flex items-center gap-1.5 rounded-full border border-green/35 bg-green/10 px-2.5 py-0.5 font-mono text-[0.6rem] font-medium uppercase tracking-[0.12em] text-green">
-          <span className="h-1.5 w-1.5 rounded-full bg-green" />
+          <span className="relative flex h-1.5 w-1.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green opacity-70" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-green" />
+          </span>
           Live
         </span>
       ) : null}
@@ -100,13 +103,14 @@ function ProjectCard({
   return (
     <article
       style={{ animationDelay: `${index * 45}ms` }}
-      className="panel spotlight-card project-card card-enter group flex h-full flex-col overflow-hidden"
+      data-tilt-max="3.6"
+      className="panel spotlight-card tilt-card project-card card-enter group flex h-full flex-col overflow-hidden"
     >
         <button
           type="button"
           onClick={() => onOpen(project)}
           aria-label={`Open ${project.name} case study`}
-          className={`relative block aspect-[16/10] w-full overflow-hidden border-b border-line text-left ${artworkBg[project.visual]}`}
+          className={`art-shimmer relative block aspect-[16/10] w-full overflow-hidden border-b border-line text-left ${artworkBg[project.visual]}`}
         >
           <div className="absolute inset-0 transition-transform duration-[850ms] ease-out group-hover:scale-[1.035]">
             <ProjectArtwork visual={project.visual} />
@@ -241,12 +245,15 @@ export function Projects() {
 
         <div className="space-y-5">
           {filter === "All" ? (
-            <article className="panel spotlight-card project-card card-enter group grid overflow-hidden border-violet/25 lg:grid-cols-[1.12fr_0.88fr]">
+            <article
+              data-tilt-max="2.2"
+              className="panel spotlight-card tilt-card project-card card-enter group grid overflow-hidden border-violet/25 lg:grid-cols-[1.12fr_0.88fr]"
+            >
                 <button
                   type="button"
                   onClick={() => setActiveProject(featured)}
                   aria-label={`Open ${featured.name} case study`}
-                  className={`relative block aspect-[16/10] w-full overflow-hidden border-b border-line text-left lg:aspect-auto lg:min-h-[26rem] lg:border-b-0 lg:border-r ${artworkBg[featured.visual]}`}
+                  className={`art-shimmer relative block aspect-[16/10] w-full overflow-hidden border-b border-line text-left lg:aspect-auto lg:min-h-[26rem] lg:border-b-0 lg:border-r ${artworkBg[featured.visual]}`}
                 >
                   <div className="absolute inset-0 transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]">
                     <ProjectArtwork visual={featured.visual} />
@@ -315,7 +322,8 @@ export function Projects() {
                   {additionalProjects.map((project) => (
                     <article
                       key={project.id}
-                      className="panel spotlight-card flex h-full flex-col justify-between gap-4 p-6"
+                      data-tilt-max="3"
+                      className="panel spotlight-card tilt-card flex h-full flex-col justify-between gap-4 p-6"
                     >
                       <div>
                         <div className="flex flex-wrap items-start justify-between gap-2">

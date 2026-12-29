@@ -148,15 +148,56 @@ export function useCardSpotlight() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!finePointer || reduceMotion) return;
 
+    let lastTilt: HTMLElement | null = null;
+
+    const resetTilt = (el: HTMLElement | null) => {
+      if (!el) return;
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+      el.style.setProperty("--ty", "0px");
+    };
+
     const onPointerMove = (event: PointerEvent) => {
       const target = (event.target as HTMLElement | null)?.closest?.<HTMLElement>(".spotlight-card");
-      if (!target) return;
+      if (!target) {
+        if (lastTilt) {
+          resetTilt(lastTilt);
+          lastTilt = null;
+        }
+        return;
+      }
+
       const rect = target.getBoundingClientRect();
-      target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-      target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      target.style.setProperty("--mx", `${x}px`);
+      target.style.setProperty("--my", `${y}px`);
+
+      if (target.classList.contains("tilt-card") && rect.width > 0 && rect.height > 0) {
+        if (lastTilt && lastTilt !== target) resetTilt(lastTilt);
+        const nx = x / rect.width - 0.5;
+        const ny = y / rect.height - 0.5;
+        const maxDeg = target.dataset.tiltMax ? Number(target.dataset.tiltMax) : 4.5;
+        target.style.setProperty("--ry", `${(nx * maxDeg * 2).toFixed(2)}deg`);
+        target.style.setProperty("--rx", `${(-ny * maxDeg * 2).toFixed(2)}deg`);
+        target.style.setProperty("--ty", "-5px");
+        lastTilt = target;
+      } else if (lastTilt) {
+        resetTilt(lastTilt);
+        lastTilt = null;
+      }
+    };
+
+    const onLeave = () => {
+      resetTilt(lastTilt);
+      lastTilt = null;
     };
 
     document.addEventListener("pointermove", onPointerMove, { passive: true });
-    return () => document.removeEventListener("pointermove", onPointerMove);
+    document.addEventListener("pointerleave", onLeave);
+    return () => {
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerleave", onLeave);
+    };
   }, []);
 }
