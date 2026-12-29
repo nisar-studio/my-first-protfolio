@@ -1,4 +1,4 @@
-import { BrainCircuit, Code2, Layers, Network, Wrench } from "lucide-react";
+import { BrainCircuit, Code2, Layers, Network, Sparkles, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { skillGroups } from "../data/profile";
 import { projects } from "../data/projects";
@@ -6,49 +6,54 @@ import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 const icons: LucideIcon[] = [Code2, BrainCircuit, Network, Layers, Wrench];
+const accents = [
+  "text-cyan border-cyan/30 bg-cyan/10",
+  "text-violet border-violet/35 bg-violet/10",
+  "text-green border-green/30 bg-green/10",
+  "text-cyan border-cyan/30 bg-cyan/10",
+  "text-warn border-warn/30 bg-warn/10",
+];
 
 export function Skills() {
   return (
     <Section
       id="skills"
-      eyebrow="02 — Skills"
+      eyebrow="02 — Capabilities"
       title={
         <>
-          Tools I <span className="font-serif italic font-normal text-muted">build</span> with
+          Stack I <span className="text-gradient-flow font-serif italic font-normal">ship</span> with
         </>
       }
-      description="Drawn from what the repositories actually import and deploy — every item below appears in a project on this page or on my GitHub profile."
+      description="Every skill below is backed by real code — imported, tested, or deployed inside the repositories showcased on this page."
       aside={
         <p className="max-w-[16rem] text-[0.72rem] leading-relaxed text-faint">
-          No proficiency percentages. Confidence comes from the projects, not a progress bar.
+          No fake percentage bars. Evidence lives in the architecture and test suites.
         </p>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {skillGroups.map((group, index) => {
           const Icon = icons[index] ?? Code2;
-          const wide = index === 1;
+          const accent = accents[index % accents.length];
           return (
-            <Reveal
-              key={group.title}
-              delay={index * 60}
-              className={wide ? "sm:col-span-2 lg:col-span-1" : ""}
-            >
-              <article className="panel group h-full p-6 transition-colors duration-300 hover:border-line-strong">
+            <Reveal key={group.title} delay={index * 55}>
+              <article className="panel spotlight-card group flex h-full flex-col p-6">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-[0.95rem] font-semibold tracking-[-0.01em] text-ink">
+                    <h3 className="text-[0.98rem] font-semibold tracking-[-0.015em] text-ink">
                       {group.title}
                     </h3>
                     <p className="mt-1 text-[0.75rem] text-faint">{group.caption}</p>
                   </div>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-panel text-muted transition-colors duration-300 group-hover:border-violet/40 group-hover:text-violet">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${accent} transition-transform duration-300 group-hover:scale-105`}
+                  >
                     <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
                   </span>
                 </div>
                 <ul className="mt-5 flex flex-wrap gap-1.5" aria-label={`${group.title} technologies`}>
                   {group.items.map((item) => (
-                    <li key={item} className="tag">
+                    <li key={item} className="tag group-hover:border-line-strong group-hover:text-ink/90">
                       {item}
                     </li>
                   ))}
@@ -58,21 +63,24 @@ export function Skills() {
           );
         })}
 
-        <Reveal delay={320}>
-          <aside className="panel flex h-full flex-col justify-between gap-6 border-violet/25 bg-violet-soft p-6">
-            <div>
-              <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-violet">
-                Still learning
-              </p>
-              <p className="mt-3 text-[0.9rem] leading-relaxed text-ink/90">
-                Deep learning architectures, model evaluation, and production-scale system design are
-                the next things I&apos;m working through — I&apos;d rather name them as goals than list
-                them as skills.
+        <Reveal delay={290}>
+          <aside className="panel spotlight-card relative flex h-full flex-col justify-between gap-6 overflow-hidden border-violet/30 p-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(95%_90%_at_0%_0%,color-mix(in_srgb,var(--violet)_20%,transparent),transparent_65%),radial-gradient(80%_75%_at_100%_100%,color-mix(in_srgb,var(--cyan)_12%,transparent),transparent_65%)]"
+            />
+            <div className="relative">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet/35 bg-violet-soft px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.16em] text-violet">
+                <Sparkles aria-hidden="true" size={11} />
+                Next up
+              </span>
+              <p className="mt-4 text-[0.92rem] leading-relaxed text-ink/92">
+                Deep learning architectures, systematic LLM evaluation harnesses, and production-scale
+                distributed systems are what I&apos;m actively deepening next.
               </p>
             </div>
-            <p className="text-[0.72rem] leading-relaxed text-muted">
-              Everything else on this page was used to build, test, or ship one of the {projects.length} projects
-              below.
+            <p className="relative text-[0.73rem] leading-relaxed text-muted">
+              Everything else above powers one of the {projects.length} curated projects below.
             </p>
           </aside>
         </Reveal>

@@ -54,14 +54,14 @@ export function GitHubSection() {
       eyebrow="06 — Open source"
       title={
         <>
-          On <span className="font-serif italic font-normal text-muted">GitHub</span>
+          Live on <span className="text-gradient-flow font-serif italic font-normal">GitHub</span>
         </>
       }
       description="Repositories are fetched live from the GitHub API, so names, languages and activity here stay current. If the API is unavailable, verified repository data is shown instead."
     >
       <div className="grid gap-4 lg:grid-cols-[0.72fr_1.28fr]">
         <Reveal>
-          <div className="panel flex h-full flex-col justify-between gap-6 p-6 sm:p-7">
+          <div className="panel spotlight-card flex h-full flex-col justify-between gap-6 p-6 sm:p-7">
             <div>
               <div className="flex items-center gap-4">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-line-strong bg-panel-strong text-lg font-semibold tracking-[-0.04em] text-ink">

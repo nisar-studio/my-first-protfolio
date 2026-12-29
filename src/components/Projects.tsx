@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { ArrowUpRight, Check, ExternalLink, Github } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import { ArrowRight, ArrowUpRight, Check, ExternalLink, Github, Trophy } from "lucide-react";
 import {
   additionalProjects,
   featuredProjects,
@@ -10,18 +10,38 @@ import {
 import { profile } from "../data/profile";
 import { ProjectArtwork } from "./ProjectArt";
 import { ProjectModal } from "./ProjectModal";
-import { Reveal } from "./Reveal";
 import { Section } from "./Section";
+
+const FILTER_OPTIONS = ["All", "AI Agents", "Generative AI", "Full-stack", "3D & WebGL", "Data & Analytics"] as const;
+type Filter = (typeof FILTER_OPTIONS)[number];
+
+const artworkBg: Record<Project["visual"], string> = {
+  football: "bg-[#071612]",
+  finora: "bg-[#0b0918]",
+  bizpilot: "bg-[#140d0a]",
+  comply: "bg-[#071414]",
+  floodshield: "bg-[#07101c]",
+  research: "bg-[#13091b]",
+  bynovix: "bg-[#081316]",
+  supply: "bg-[#140f0a]",
+  boundaryguard: "bg-[#120b10]",
+};
 
 function ProjectTags({ project }: { project: Project }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
+      {project.live ? (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-green/35 bg-green/10 px-2.5 py-0.5 font-mono text-[0.6rem] font-medium uppercase tracking-[0.12em] text-green">
+          <span className="h-1.5 w-1.5 rounded-full bg-green" />
+          Live
+        </span>
+      ) : null}
       {project.categories.map((category) => (
         <span key={category} className="tag">
           {category}
         </span>
       ))}
-      <span className="ml-1 font-mono text-[0.65rem] tracking-[0.08em] text-faint">{project.year}</span>
+      <span className="ml-auto font-mono text-[0.64rem] tracking-[0.08em] text-faint">{project.year}</span>
     </div>
   );
 }
@@ -32,17 +52,17 @@ function CardActions({ project, onOpen }: { project: Project; onOpen: () => void
       <button
         type="button"
         onClick={onOpen}
-        className="group/btn inline-flex items-center gap-1.5 text-[0.8rem] font-medium text-ink"
+        className="group/btn inline-flex items-center gap-1.5 text-[0.82rem] font-medium text-ink transition-colors hover:text-violet"
       >
-        Case study
-        <ArrowUpRight
+        View case study
+        <ArrowRight
           aria-hidden="true"
           size={14}
-          className="text-violet transition-transform duration-200 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5"
+          className="text-violet transition-transform duration-200 group-hover/btn:translate-x-1"
         />
         <span className="sr-only"> for {project.name}</span>
       </button>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5">
         <a
           href={project.repo}
           target="_blank"
@@ -57,7 +77,7 @@ function CardActions({ project, onOpen }: { project: Project; onOpen: () => void
             href={project.live}
             target="_blank"
             rel="noreferrer noopener"
-            className="icon-link h-8 w-8 border-violet/30 text-violet"
+            className="icon-link h-8 w-8 border-green/35 text-green hover:border-green hover:bg-green/10"
             aria-label={`Open the live ${project.name} demo (opens in a new tab)`}
           >
             <ExternalLink aria-hidden="true" size={14} />
@@ -68,164 +88,269 @@ function CardActions({ project, onOpen }: { project: Project; onOpen: () => void
   );
 }
 
+function ProjectCard({
+  project,
+  onOpen,
+  index,
+}: {
+  project: Project;
+  onOpen: (project: Project) => void;
+  index: number;
+}) {
+  return (
+    <article
+      style={{ animationDelay: `${index * 45}ms` }}
+      className="panel spotlight-card project-card card-enter group flex h-full flex-col overflow-hidden"
+    >
+        <button
+          type="button"
+          onClick={() => onOpen(project)}
+          aria-label={`Open ${project.name} case study`}
+          className={`relative block aspect-[16/10] w-full overflow-hidden border-b border-line text-left ${artworkBg[project.visual]}`}
+        >
+          <div className="absolute inset-0 transition-transform duration-[850ms] ease-out group-hover:scale-[1.035]">
+            <ProjectArtwork visual={project.visual} />
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent"
+          />
+        </button>
+        <div className="flex flex-1 flex-col justify-between gap-5 p-5 sm:p-6">
+          <div>
+            <ProjectTags project={project} />
+            <h3 className="mt-3.5 text-[1.16rem] font-medium tracking-[-0.025em] text-ink">
+              <button
+                type="button"
+                onClick={() => onOpen(project)}
+                className="text-left transition-colors hover:text-violet"
+              >
+                {project.name}
+              </button>
+            </h3>
+            <p className="mt-0.5 text-[0.79rem] text-muted">{project.subtitle}</p>
+            {project.metrics ? (
+              <p className="mt-2 font-mono text-[0.62rem] uppercase tracking-[0.09em] text-cyan">
+                {project.metrics}
+              </p>
+            ) : null}
+            <p className="mt-3 line-clamp-3 text-[0.84rem] leading-relaxed text-muted">{project.summary}</p>
+            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={`${project.name} technologies`}>
+              {project.stack.slice(0, 4).map((tech) => (
+                <li key={tech} className="tag">
+                  {tech}
+                </li>
+              ))}
+              {project.stack.length > 4 ? <li className="tag">+{project.stack.length - 4}</li> : null}
+            </ul>
+          </div>
+          <CardActions project={project} onOpen={() => onOpen(project)} />
+        </div>
+      </article>
+  );
+}
+
 export function Projects() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [filter, setFilter] = useState<Filter>("All");
   const featured = featuredProjects[0] ?? projects[0];
-  const rest = selectedProjects;
   const liveCount = projects.filter((project) => project.live).length;
 
   const closeModal = useCallback(() => setActiveProject(null), []);
+
+  const counts = useMemo(() => {
+    const map: Record<Filter, number> = {
+      All: projects.length,
+      "AI Agents": 0,
+      "Generative AI": 0,
+      "Full-stack": 0,
+      "3D & WebGL": 0,
+      "Data & Analytics": 0,
+    };
+    projects.forEach((p) => {
+      p.categories.forEach((c) => {
+        if (c in map) map[c as Filter] += 1;
+      });
+    });
+    return map;
+  }, []);
+
+  const filtered = useMemo(
+    () => (filter === "All" ? selectedProjects : projects.filter((p) => p.categories.includes(filter))),
+    [filter],
+  );
 
   return (
     <>
       <Section
         id="projects"
-        eyebrow="03 — Projects"
+        eyebrow="03 — Selected Work"
         title={
           <>
-            Selected <span className="font-serif italic font-normal text-muted">projects</span>
+            Flagship <span className="text-gradient-flow font-serif italic font-normal">systems</span> &amp; builds
           </>
         }
-        description={`Curated from 11 public repositories on GitHub — ${selectedProjects.length + 1} primary case studies plus ${additionalProjects.length} hackathon builds. ${liveCount} have live deployments; every modal includes its system architecture diagram.`}
+        description={`Curated from 11 public repositories — ${selectedProjects.length + 1} primary case studies plus ${additionalProjects.length} hackathon builds. ${liveCount} are deployed live, and every modal includes a system architecture diagram.`}
         aside={
           <a
             href={profile.github}
             target="_blank"
             rel="noreferrer noopener"
-            className="group inline-flex items-center gap-2 text-[0.8rem] font-medium text-muted transition-colors hover:text-ink"
+            className="btn btn-ghost !px-4 !py-2 !text-[0.78rem]"
           >
-            <Github aria-hidden="true" size={15} />
+            <Github aria-hidden="true" size={14} />
             All repositories
-            <ArrowUpRight
-              aria-hidden="true"
-              size={13}
-              className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
+            <ArrowUpRight aria-hidden="true" size={13} />
             <span className="sr-only"> (opens GitHub in a new tab)</span>
           </a>
         }
       >
-        <div className="space-y-4">
-          <Reveal>
-            <article className="panel project-card group grid overflow-hidden hover:border-line-strong lg:grid-cols-[1.08fr_0.92fr]">
-              <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-[#0a0a12] lg:aspect-auto lg:min-h-[24rem] lg:border-b-0 lg:border-r">
-                <div className="absolute inset-0 transition-transform duration-[900ms] ease-out group-hover:scale-[1.025]">
-                  <ProjectArtwork visual={featured.visual} />
-                </div>
-              </div>
-              <div className="flex flex-col justify-between gap-6 p-6 sm:p-8">
-                <div>
-                  <ProjectTags project={featured} />
-                  <h3 className="mt-4 text-2xl font-medium tracking-[-0.03em] text-ink sm:text-[1.7rem]">
-                    <button type="button" onClick={() => setActiveProject(featured)} className="text-left">
-                      {featured.name}
-                    </button>
-                  </h3>
-                  <p className="mt-1 text-[0.82rem] text-violet">{featured.subtitle}</p>
-                  {featured.metrics ? (
-                    <p className="mt-2 font-mono text-[0.66rem] uppercase tracking-[0.1em] text-cyan/90">
-                      {featured.metrics}
-                    </p>
-                  ) : null}
-                  <p className="mt-4 text-[0.92rem] leading-relaxed text-muted">{featured.summary}</p>
-                  <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Featured project technologies">
-                    {featured.stack.slice(0, 6).map((tech) => (
-                      <li key={tech} className="tag">
-                        {tech}
-                      </li>
-                    ))}
-                    <li className="tag">+{featured.stack.length - 6} more</li>
-                  </ul>
-                  {featured.highlights ? (
-                    <ul className="mt-5 space-y-2 border-t border-line pt-4">
-                      {featured.highlights.map((highlight) => (
-                        <li key={highlight} className="flex gap-2 text-[0.8rem] leading-relaxed text-muted">
-                          <Check aria-hidden="true" size={13} className="mt-0.5 shrink-0 text-cyan" />
-                          {highlight}
+        {/* Interactive Category Filter Bar */}
+        <div
+          role="tablist"
+          aria-label="Filter projects by category"
+          className="no-scrollbar mb-8 flex gap-2 overflow-x-auto pb-1"
+        >
+          {FILTER_OPTIONS.filter((opt) => counts[opt] > 0).map((opt) => {
+            const active = filter === opt;
+            return (
+              <button
+                key={opt}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(opt)}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[0.78rem] font-medium transition-all duration-200 ${
+                  active
+                    ? "border-violet/50 bg-violet-soft text-ink shadow-[0_10px_28px_-14px_rgba(155,130,255,0.65)]"
+                    : "border-line bg-panel text-muted hover:border-line-strong hover:text-ink"
+                }`}
+              >
+                {opt}
+                <span
+                  className={`tabular font-mono text-[0.62rem] ${
+                    active ? "text-violet" : "text-faint"
+                  }`}
+                >
+                  {counts[opt]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="space-y-5">
+          {filter === "All" ? (
+            <article className="panel spotlight-card project-card card-enter group grid overflow-hidden border-violet/25 lg:grid-cols-[1.12fr_0.88fr]">
+                <button
+                  type="button"
+                  onClick={() => setActiveProject(featured)}
+                  aria-label={`Open ${featured.name} case study`}
+                  className={`relative block aspect-[16/10] w-full overflow-hidden border-b border-line text-left lg:aspect-auto lg:min-h-[26rem] lg:border-b-0 lg:border-r ${artworkBg[featured.visual]}`}
+                >
+                  <div className="absolute inset-0 transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]">
+                    <ProjectArtwork visual={featured.visual} />
+                  </div>
+                </button>
+                <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:p-9">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-violet/40 bg-violet-soft px-2.5 py-0.5 font-mono text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-violet">
+                        Featured #01
+                      </span>
+                      <span className="font-mono text-[0.64rem] tracking-[0.08em] text-faint">
+                        {featured.year}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-[1.85rem] font-medium leading-tight tracking-[-0.035em] text-ink sm:text-[2.15rem]">
+                      <button
+                        type="button"
+                        onClick={() => setActiveProject(featured)}
+                        className="text-left transition-colors hover:text-violet"
+                      >
+                        {featured.name}
+                      </button>
+                    </h3>
+                    <p className="mt-1 text-[0.86rem] font-medium text-violet">{featured.subtitle}</p>
+                    {featured.metrics ? (
+                      <p className="mt-2 font-mono text-[0.66rem] uppercase tracking-[0.1em] text-cyan">
+                        {featured.metrics}
+                      </p>
+                    ) : null}
+                    <p className="mt-4 text-[0.92rem] leading-[1.72] text-muted">{featured.summary}</p>
+                    <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Featured project technologies">
+                      {featured.stack.slice(0, 6).map((tech) => (
+                        <li key={tech} className="tag">
+                          {tech}
                         </li>
                       ))}
+                      <li className="tag">+{featured.stack.length - 6} more</li>
                     </ul>
-                  ) : null}
-                </div>
-                <CardActions project={featured} onOpen={() => setActiveProject(featured)} />
-              </div>
-            </article>
-          </Reveal>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {rest.map((project, index) => (
-              <Reveal key={project.id} delay={index * 60}>
-                <article className="panel project-card group flex h-full flex-col overflow-hidden hover:border-line-strong">
-                  <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-[#0a0a12]">
-                    <div className="absolute inset-0 transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]">
-                      <ProjectArtwork visual={project.visual} />
-                    </div>
-                  </div>
-                  <div className="flex flex-1 flex-col justify-between gap-5 p-5 sm:p-6">
-                    <div>
-                      <ProjectTags project={project} />
-                      <h3 className="mt-3 text-lg font-medium tracking-[-0.02em] text-ink">
-                        <button type="button" onClick={() => setActiveProject(project)} className="text-left">
-                          {project.name}
-                        </button>
-                      </h3>
-                      <p className="mt-1 text-[0.78rem] text-muted">{project.subtitle}</p>
-                      {project.metrics ? (
-                        <p className="mt-1.5 font-mono text-[0.62rem] uppercase tracking-[0.08em] text-cyan/80">
-                          {project.metrics}
-                        </p>
-                      ) : null}
-                      <p className="mt-3 line-clamp-3 text-[0.84rem] leading-relaxed text-muted">
-                        {project.summary}
-                      </p>
-                      <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={`${project.name} technologies`}>
-                        {project.stack.slice(0, 4).map((tech) => (
-                          <li key={tech} className="tag">
-                            {tech}
+                    {featured.highlights ? (
+                      <ul className="mt-5 space-y-2 border-t border-line pt-4">
+                        {featured.highlights.map((highlight) => (
+                          <li key={highlight} className="flex gap-2.5 text-[0.82rem] leading-relaxed text-muted">
+                            <Check aria-hidden="true" size={14} className="mt-0.5 shrink-0 text-green" />
+                            {highlight}
                           </li>
                         ))}
-                        {project.stack.length > 4 ? <li className="tag">+{project.stack.length - 4}</li> : null}
                       </ul>
-                    </div>
-                    <CardActions project={project} onOpen={() => setActiveProject(project)} />
+                    ) : null}
                   </div>
-                </article>
-              </Reveal>
+                  <CardActions project={featured} onOpen={() => setActiveProject(featured)} />
+                </div>
+              </article>
+          ) : null}
+
+          <div key={filter} className="grid gap-5 sm:grid-cols-2">
+            {filtered.map((project, index) => (
+              <ProjectCard key={project.id} project={project} onOpen={setActiveProject} index={index} />
             ))}
           </div>
 
-          {additionalProjects.length > 0 ? (
-            <Reveal delay={120}>
-              <div className="mt-8 border-t border-line pt-7">
+          {filter === "All" && additionalProjects.length > 0 ? (
+              <div className="card-enter mt-10 border-t border-line pt-8">
                 <p className="eyebrow">Hackathon &amp; specialized builds</p>
-                <div className="mt-4 grid gap-3 md:grid-cols-2">
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
                   {additionalProjects.map((project) => (
                     <article
                       key={project.id}
-                      className="panel flex h-full flex-col justify-between gap-4 p-5 transition-colors hover:border-line-strong"
+                      className="panel spotlight-card flex h-full flex-col justify-between gap-4 p-6"
                     >
                       <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="text-[0.98rem] font-medium tracking-[-0.015em] text-ink">
-                            <button type="button" onClick={() => setActiveProject(project)} className="text-left">
-                              {project.name}
-                            </button>
-                          </h3>
-                          {project.metrics ? (
-                            <span className="font-mono text-[0.6rem] uppercase tracking-[0.08em] text-cyan/85">
-                              {project.metrics}
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <Trophy aria-hidden="true" size={15} className="shrink-0 text-warn" />
+                            <h3 className="text-[1rem] font-medium tracking-[-0.015em] text-ink">
+                              <button
+                                type="button"
+                                onClick={() => setActiveProject(project)}
+                                className="text-left transition-colors hover:text-violet"
+                              >
+                                {project.name}
+                              </button>
+                            </h3>
+                          </div>
+                          {project.live ? (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-green/35 bg-green/10 px-2 py-0.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-green">
+                              <span className="h-1.5 w-1.5 rounded-full bg-green" />
+                              Live
                             </span>
                           ) : null}
                         </div>
                         <p className="mt-1 text-[0.76rem] text-muted">{project.subtitle}</p>
-                        <p className="mt-2.5 text-[0.82rem] leading-relaxed text-muted">{project.summary}</p>
+                        {project.metrics ? (
+                          <p className="mt-1.5 font-mono text-[0.62rem] uppercase tracking-[0.09em] text-warn">
+                            {project.metrics}
+                          </p>
+                        ) : null}
+                        <p className="mt-3 text-[0.83rem] leading-relaxed text-muted">{project.summary}</p>
                       </div>
                       <CardActions project={project} onOpen={() => setActiveProject(project)} />
                     </article>
                   ))}
                 </div>
               </div>
-            </Reveal>
           ) : null}
         </div>
       </Section>

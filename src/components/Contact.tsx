@@ -134,7 +134,7 @@ export function Contact() {
       eyebrow="07 — Contact"
       title={
         <>
-          Have an idea? <span className="font-serif italic font-normal text-muted">Let&apos;s build</span>{" "}
+          Have an idea? <span className="text-gradient-flow font-serif italic font-normal">Let&apos;s build</span>{" "}
           something.
         </>
       }
@@ -143,7 +143,7 @@ export function Contact() {
       <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         <Reveal>
           <div className="flex h-full flex-col gap-4">
-            <div className="panel p-6 sm:p-7">
+            <div className="panel spotlight-card p-6 sm:p-7">
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-faint">
                 Direct lines
               </p>
@@ -211,7 +211,7 @@ export function Contact() {
               </p>
             </div>
 
-            <div className="panel p-6 sm:p-7">
+            <div className="panel spotlight-card p-6 sm:p-7">
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-faint">
                 A good fit if you need
               </p>

@@ -57,7 +57,7 @@ function Chrome({ title, badge }: { title: string; badge?: string }) {
   );
 }
 
-function Frame({ children, label }: { children: ReactNode; label: string }) {
+function Frame({ children, label, bg = "#0a0a12" }: { children: ReactNode; label: string; bg?: string }) {
   return (
     <svg
       viewBox="0 0 640 400"
@@ -66,7 +66,7 @@ function Frame({ children, label }: { children: ReactNode; label: string }) {
       className="block h-full w-full"
       preserveAspectRatio="xMidYMid meet"
     >
-      <rect width="640" height="400" fill="#0a0a12" />
+      <rect width="640" height="400" fill={bg} />
       {children}
     </svg>
   );
@@ -85,7 +85,7 @@ function GridDefs({ id }: { id: string }) {
 function FinoraArt() {
   const uid = useSvgId("finora");
   return (
-    <Frame label="Finora AI interface concept: balance chart beside an AI coach that cites its sources.">
+    <Frame bg="#0b0918" label="Finora AI interface concept: balance chart beside an AI coach that cites its sources.">
       <GridDefs id={uid} />
       <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
@@ -238,7 +238,7 @@ function FinoraArt() {
 function ResearchArt() {
   const uid = useSvgId("research");
   return (
-    <Frame label="ResearchAI concept: document chunks retrieved into a grounded chat answer with flashcards.">
+    <Frame bg="#13091b" label="ResearchAI concept: document chunks retrieved into a grounded chat answer with flashcards.">
       <GridDefs id={uid} />
       <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
@@ -377,7 +377,7 @@ function ComplyArt() {
     { label: "Insurance coverage", state: "ok" },
   ];
   return (
-    <Frame label="ComplyFlow concept: requirement checklist with a 75 percent readiness score and remediation tasks.">
+    <Frame bg="#071414" label="ComplyFlow concept: requirement checklist with a 75 percent readiness score and remediation tasks.">
       <GridDefs id={uid} />
       <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
@@ -444,7 +444,7 @@ function ComplyArt() {
           <text y="2" textAnchor="middle" fill={INK} fontFamily={FONT} fontSize="20" fontWeight="600" letterSpacing="-0.6">
             75%
           </text>
-          <text y="16" textAnchor="middle" fill={AMBER} fontFamily={FONT} fontSize="6.4" letterSpacing="0.8">
+          <text y="15" textAnchor="middle" fill={AMBER} fontFamily={FONT} fontSize="5.2" letterSpacing="0.35">
             ACTION REQUIRED
           </text>
         </g>
@@ -488,7 +488,7 @@ function BynovixArt() {
   const uid = useSvgId("bynovix");
   const modules = ["Overview", "Analytics", "Insights", "Forecasts", "Security"];
   return (
-    <Frame label="Bynovix AI concept: enterprise dashboard with KPI tiles, an analytics chart and a governed security feed.">
+    <Frame bg="#081316" label="Bynovix AI concept: enterprise dashboard with KPI tiles, an analytics chart and a governed security feed.">
       <GridDefs id={uid} />
       <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
@@ -631,7 +631,7 @@ function SupplyArt() {
   const uid = useSvgId("supply");
   const stages = ["Monitor", "Detect", "Plan", "Act", "Verify"];
   return (
-    <Frame label="Supply chain agent concept: a rerouted delivery network beside a recovery loop with verification.">
+    <Frame bg="#140f0a" label="Supply chain agent concept: a rerouted delivery network beside a recovery loop with verification.">
       <GridDefs id={uid} />
       <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
@@ -758,7 +758,7 @@ function SupplyArt() {
 function FootballArt() {
   const uid = useSvgId("football");
   return (
-    <Frame label="Football Vision concept: 3D tactical pitch with Voronoi zones, offside plane, and an evidence-grounded AI analyst.">
+    <Frame bg="#071612" label="Football Vision concept: 3D tactical pitch with Voronoi zones, offside plane, and an evidence-grounded AI analyst.">
       <GridDefs id={uid} />
       <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
@@ -906,7 +906,7 @@ function BizPilotArt() {
     { label: "4. Human gate", note: "Edit qty → 10", c: GREEN },
   ];
   return (
-    <Frame label="BizPilot AI concept: multilingual Kanglish order intake flowing through a 4-step bounded agent trace to GST quotation.">
+    <Frame bg="#140d0a" label="BizPilot AI concept: multilingual Kanglish order intake flowing through a 4-step bounded agent trace to GST quotation.">
       <GridDefs id={uid} />
       <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
@@ -1007,7 +1007,7 @@ function BizPilotArt() {
 function FloodShieldArt() {
   const uid = useSvgId("floodshield");
   return (
-    <Frame label="FloodShield Ops concept: Bengaluru road-graph flood map with 80 percent reachability verification gating human approval.">
+    <Frame bg="#07101c" label="FloodShield Ops concept: Bengaluru road-graph flood map with 80 percent reachability verification gating human approval.">
       <GridDefs id={uid} />
       <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
@@ -1127,7 +1127,7 @@ function BoundaryGuardArt() {
     { id: "TC-05", act: "navigate · nsp.gov.in (page)", v: "ASK USER", c: AMBER },
   ];
   return (
-    <Frame label="BoundaryGuard concept: deterministic browser-agent security policy gate showing allow, block, and ask-user verdicts.">
+    <Frame bg="#120b10" label="BoundaryGuard concept: deterministic browser-agent security policy gate showing allow, block, and ask-user verdicts.">
       <GridDefs id={uid} />
       <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <Chrome title="boundaryguard — policy engine simulator" badge="whackiest 2026" />

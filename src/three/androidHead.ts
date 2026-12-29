@@ -119,21 +119,21 @@ function plate(
 
 function getThemeConfig(dark: boolean) {
   return {
-    armor: dark ? 0x5b6377 : 0x6b7387,
-    armorLight: dark ? 0x8d97ad : 0xa8b2c6,
-    face: dark ? 0x3f4658 : 0x525a6c,
-    rubber: dark ? 0x1a1d26 : 0x2a2d38,
-    seam: dark ? 0x9d7bff : 0x6a45f0,
-    keyIntensity: dark ? 5.0 : 2.9,
-    topIntensity: dark ? 2.4 : 1.8,
-    rimVioletIntensity: dark ? 30 : 16,
-    rimCyanIntensity: dark ? 24 : 14,
-    fillIntensity: dark ? 1.5 : 1.6,
-    ambientIntensity: dark ? 0.8 : 1.3,
-    exposure: dark ? 1.15 : 1.0,
-    haloOpacity: dark ? 0.16 : 0.1,
-    bloomOpacity: dark ? 0.55 : 0.4,
-    sweepOpacity: dark ? 0.5 : 0.38,
+    armor: dark ? 0x727c96 : 0x667085,
+    armorLight: dark ? 0xb1bcd4 : 0xa6b2ca,
+    face: dark ? 0x525b72 : 0x4e576c,
+    rubber: dark ? 0x1e222e : 0x2a2d38,
+    seam: dark ? 0xa58bff : 0x6a45f0,
+    keyIntensity: dark ? 6.2 : 3.2,
+    topIntensity: dark ? 2.8 : 1.9,
+    rimVioletIntensity: dark ? 38 : 18,
+    rimCyanIntensity: dark ? 32 : 16,
+    fillIntensity: dark ? 1.85 : 1.7,
+    ambientIntensity: dark ? 1.05 : 1.35,
+    exposure: dark ? 1.25 : 1.02,
+    haloOpacity: dark ? 0.24 : 0.11,
+    bloomOpacity: dark ? 0.65 : 0.42,
+    sweepOpacity: dark ? 0.56 : 0.4,
   };
 }
 

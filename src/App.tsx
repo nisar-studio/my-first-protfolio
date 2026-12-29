@@ -11,7 +11,7 @@ import { Navbar } from "./components/Navbar";
 import { NotFound } from "./components/NotFound";
 import { Projects } from "./components/Projects";
 import { Skills } from "./components/Skills";
-import { useBodyScrollLock, useRevealOnScroll, useTheme } from "./lib/hooks";
+import { useBodyScrollLock, useCardSpotlight, useRevealOnScroll, useTheme } from "./lib/hooks";
 
 const basePath = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
 const normalizedPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/";
@@ -46,6 +46,7 @@ export default function App() {
   const [introPlaying, setIntroPlaying] = useState(() => isKnownPath && shouldPlayIntro());
 
   useRevealOnScroll();
+  useCardSpotlight();
   useBodyScrollLock(introPlaying);
 
   useEffect(() => {

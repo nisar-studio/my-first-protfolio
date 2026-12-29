@@ -16,19 +16,30 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-line">
+    <footer className="relative border-t border-line">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-[-1px] h-[1px] bg-gradient-to-r from-transparent via-violet/50 to-transparent"
+      />
       <div className="shell py-12 md:py-14">
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
-          <div>
-            <a href="#home" className="text-lg font-semibold tracking-[-0.03em] text-ink">
-              {profile.wordmark}
+        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
+          <div className="flex items-start gap-3.5">
+            <a
+              href="#home"
+              aria-label="Back to top"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-panel-strong text-sm font-semibold tracking-[-0.04em] text-ink shadow-[inset_0_1px_0_var(--specular)]"
+            >
+              M<span className="text-violet">.</span>
             </a>
-            <p className="mt-2 max-w-xs text-[0.82rem] leading-relaxed text-muted">
-              AI &amp; machine learning student building grounded, useful software.
-            </p>
+            <div>
+              <p className="text-sm font-semibold tracking-[-0.015em] text-ink">{profile.name}</p>
+              <p className="mt-1 max-w-xs text-[0.8rem] leading-relaxed text-muted">
+                AI &amp; ML student building grounded, verifiable, full-stack software.
+              </p>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-4 md:items-end">
+          <div className="flex flex-wrap items-center gap-3">
             <ul className="flex items-center gap-2">
               {links.map(({ label, href, Icon, external }) => (
                 <li key={label}>
@@ -47,25 +58,21 @@ export function Footer() {
             <button
               type="button"
               onClick={backToTop}
-              className="group inline-flex items-center gap-2 text-[0.78rem] font-medium text-muted transition-colors hover:text-ink"
+              className="btn btn-ghost !px-4 !py-2 !text-[0.76rem]"
             >
               Back to top
-              <ArrowUp
-                aria-hidden="true"
-                size={14}
-                className="transition-transform duration-200 group-hover:-translate-y-0.5"
-              />
+              <ArrowUp aria-hidden="true" size={14} />
             </button>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col justify-between gap-3 border-t border-line pt-6 text-[0.72rem] text-faint sm:flex-row sm:items-center">
           <p>
-            © {year} {profile.name}. All rights reserved.
+            © {year} {profile.name}. Crafted with care in Udupi, India.
           </p>
           <p>
-            Built with React, TypeScript &amp; Tailwind CSS ·{" "}
-            <a href={`mailto:${profile.email}`} className="transition-colors hover:text-muted">
+            React 19 · TypeScript · Tailwind v4 · Three.js ·{" "}
+            <a href={`mailto:${profile.email}`} className="transition-colors hover:text-ink">
               {profile.email}
             </a>
           </p>

@@ -66,107 +66,120 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
   }, [menuOpen]);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled ? "border-b border-line backdrop-blur-xl" : "border-b border-transparent"
-      }`}
-      style={{
-        backgroundColor: scrolled
-          ? "color-mix(in srgb, var(--bg) 86%, transparent)"
-          : "transparent",
-      }}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       <div
-        ref={progressRef}
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-violet via-cyan to-violet"
-      />
-      <nav aria-label="Primary" className="shell flex h-[4.5rem] items-center justify-between gap-4">
-        <a
-          href="#home"
-          className="group flex items-baseline gap-2 text-[1.05rem] font-semibold tracking-[-0.03em] text-ink"
-          onClick={() => setMenuOpen(false)}
-        >
-          <span>{profile.wordmark}</span>
-          <span className="hidden text-[0.65rem] font-medium uppercase tracking-[0.2em] text-faint transition-colors group-hover:text-muted sm:inline">
-            AI &amp; Full-Stack
-          </span>
-          <span className="sr-only">— {profile.name}, back to top</span>
-        </a>
+        className={`relative mx-auto max-w-[78rem] overflow-hidden rounded-full border transition-all duration-300 ${
+          scrolled
+            ? "border-line-strong shadow-[0_18px_46px_-22px_rgba(0,0,0,0.65)] backdrop-blur-2xl"
+            : "border-line backdrop-blur-xl"
+        }`}
+        style={{
+          backgroundColor: scrolled
+            ? "color-mix(in srgb, var(--bg-soft) 84%, transparent)"
+            : "color-mix(in srgb, var(--bg-soft) 56%, transparent)",
+          boxShadow: scrolled
+            ? "inset 0 1px 0 var(--specular), 0 18px 46px -22px rgba(0,0,0,0.6)"
+            : "inset 0 1px 0 var(--specular)",
+        }}
+      >
+        <nav aria-label="Primary" className="flex h-[3.65rem] items-center justify-between gap-3 px-4 sm:px-5">
+          <a
+            href="#home"
+            className="group flex shrink-0 items-center gap-2.5 text-[1rem] font-semibold tracking-[-0.03em] text-ink"
+            onClick={() => setMenuOpen(false)}
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-line-strong bg-panel-strong text-[0.72rem] font-semibold tracking-[-0.04em] shadow-[inset_0_1px_0_var(--specular)]">
+              M<span className="text-violet">.</span>
+            </span>
+            <span className="hidden text-[0.78rem] font-medium tracking-[-0.01em] text-ink/90 xl:inline">
+              {profile.name}
+            </span>
+            <span className="hidden text-[0.65rem] font-mono uppercase tracking-[0.16em] text-faint sm:inline xl:hidden">
+              {profile.wordmark}
+            </span>
+            <span className="sr-only">— {profile.name}, back to top</span>
+          </a>
 
-        <div className="hidden items-center rounded-full border border-line bg-panel p-1 lg:flex">
-          {links.map((link) => {
-            const isActive = active === link.id;
-            return (
-              <a
-                key={link.id}
-                href={`#${link.id}`}
-                aria-current={isActive ? "location" : undefined}
-                className={`rounded-full px-2.5 py-1.5 text-[0.78rem] font-medium transition-colors duration-200 ${
-                  isActive ? "bg-violet-soft text-ink" : "text-muted hover:text-ink"
-                }`}
-              >
-                {link.label}
-              </a>
-            );
-          })}
-        </div>
+          <div className="hidden items-center gap-0.5 rounded-full border border-line bg-panel/70 p-1 lg:flex">
+            {links.map((link) => {
+              const isActive = active === link.id;
+              return (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`rounded-full px-2.5 py-1.5 text-[0.76rem] font-medium transition-all duration-200 ${
+                    isActive
+                      ? "bg-violet-soft text-ink shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--violet)_35%,transparent)]"
+                      : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
+          </div>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-          <a href="#contact" className="btn btn-primary hidden sm:inline-flex">
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} className="h-9 w-9" />
+            <a href="#contact" className="btn btn-primary hidden !px-4 !py-2 !text-[0.78rem] sm:inline-flex">
+              Let&apos;s Connect
+              <ArrowUpRight aria-hidden="true" size={14} />
+            </a>
+            <button
+              ref={toggleRef}
+              type="button"
+              className="icon-link h-9 w-9 lg:hidden"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? (
+                <X aria-hidden="true" size={17} strokeWidth={1.75} />
+              ) : (
+                <Menu aria-hidden="true" size={17} strokeWidth={1.75} />
+              )}
+            </button>
+          </div>
+        </nav>
+
+        <div
+          ref={progressRef}
+          aria-hidden="true"
+          className="h-[1.5px] w-full origin-left scale-x-0 bg-gradient-to-r from-violet via-cyan to-violet opacity-85"
+        />
+      </div>
+
+      <div id="mobile-menu" hidden={!menuOpen} className="mx-auto mt-2 max-w-[78rem] lg:hidden">
+        <div className="overflow-hidden rounded-2xl border border-line-strong bg-bg-soft/95 p-2 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
+          <ul className="flex flex-col">
+            {links.map((link) => (
+              <li key={link.id}>
+                <a
+                  href={`#${link.id}`}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={active === link.id ? "location" : undefined}
+                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                    active === link.id
+                      ? "bg-violet-soft text-ink"
+                      : "text-muted hover:bg-panel hover:text-ink"
+                  }`}
+                >
+                  {link.label}
+                  <ArrowUpRight aria-hidden="true" size={14} className="opacity-50" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href="#contact"
+            onClick={() => setMenuOpen(false)}
+            className="btn btn-primary mt-2 w-full"
+          >
             Let&apos;s Connect
             <ArrowUpRight aria-hidden="true" size={15} />
           </a>
-          <button
-            ref={toggleRef}
-            type="button"
-            className="icon-link lg:hidden"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? (
-              <X aria-hidden="true" size={18} strokeWidth={1.75} />
-            ) : (
-              <Menu aria-hidden="true" size={18} strokeWidth={1.75} />
-            )}
-          </button>
-        </div>
-      </nav>
-
-      <div id="mobile-menu" hidden={!menuOpen} className="lg:hidden">
-        <div className="shell pb-5">
-          <div className="overflow-hidden rounded-2xl border border-line bg-bg-soft p-2 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.7)]">
-            <ul className="flex flex-col">
-              {links.map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={`#${link.id}`}
-                    onClick={() => setMenuOpen(false)}
-                    aria-current={active === link.id ? "location" : undefined}
-                    className={`flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
-                      active === link.id
-                        ? "bg-violet-soft text-ink"
-                        : "text-muted hover:bg-panel hover:text-ink"
-                    }`}
-                  >
-                    {link.label}
-                    <ArrowUpRight aria-hidden="true" size={14} className="opacity-50" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a
-              href="#contact"
-              onClick={() => setMenuOpen(false)}
-              className="btn btn-primary mt-2 w-full"
-            >
-              Let&apos;s Connect
-              <ArrowUpRight aria-hidden="true" size={15} />
-            </a>
-          </div>
         </div>
       </div>
     </header>
