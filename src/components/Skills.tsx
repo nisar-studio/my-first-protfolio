@@ -1,6 +1,7 @@
 import { BrainCircuit, Code2, Layers, Network, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { skillGroups } from "../data/profile";
+import { projects } from "../data/projects";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
@@ -70,7 +71,7 @@ export function Skills() {
               </p>
             </div>
             <p className="text-[0.72rem] leading-relaxed text-muted">
-              Everything else on this page was used to build, test, or ship one of the five projects
+              Everything else on this page was used to build, test, or ship one of the {projects.length} projects
               below.
             </p>
           </aside>

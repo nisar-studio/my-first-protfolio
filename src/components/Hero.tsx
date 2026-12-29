@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import { profile } from "../data/profile";
+import { featuredProjects } from "../data/projects";
 import type { Theme } from "../lib/hooks";
 import { AndroidStage } from "./AndroidStage";
 import { Reveal } from "./Reveal";
@@ -58,11 +59,18 @@ export function Hero({ theme }: Props) {
               id="hero-heading"
               className="text-balance mt-4 max-w-[42rem] text-[2.6rem] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-6xl lg:text-[4rem]"
             >
-              Building{" "}
-              <em className="bg-gradient-to-r from-violet via-[#b7a4ff] to-cyan bg-clip-text font-serif font-normal italic tracking-[-0.02em] text-transparent">
-                Intelligent
-              </em>{" "}
-              Experiences with AI &amp; Code.
+              {profile.heroTitle.split(/(Intelligent)/).map((part, index) =>
+                part === "Intelligent" ? (
+                  <em
+                    key={index}
+                    className="bg-gradient-to-r from-violet via-[#b7a4ff] to-cyan bg-clip-text font-serif font-normal italic tracking-[-0.02em] text-transparent"
+                  >
+                    {part}
+                  </em>
+                ) : (
+                  part
+                ),
+              )}
             </h1>
           </Reveal>
 
@@ -102,9 +110,9 @@ export function Hero({ theme }: Props) {
                     >
                       <Icon aria-hidden="true" size={15} strokeWidth={1.75} />
                       {label}
-                      <span className="sr-only">
-                        {href.startsWith("mailto:") ? "" : "(opens in a new tab)"}
-                      </span>
+                      {href.startsWith("mailto:") ? null : (
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      )}
                     </a>
                   </li>
                 ))}
@@ -114,8 +122,8 @@ export function Hero({ theme }: Props) {
                 href="#projects"
                 className="group inline-flex items-center gap-2 text-[0.8rem] text-muted transition-colors hover:text-ink"
               >
-                <span className="text-faint">Latest build</span>
-                Finora AI
+                <span className="text-faint">Featured build</span>
+                {featuredProjects[0]?.name ?? "Football Vision"}
                 <ArrowUpRight
                   aria-hidden="true"
                   size={13}

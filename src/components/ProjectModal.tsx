@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUpRight, ExternalLink, Github, X } from "lucide-react";
 import type { Project } from "../data/projects";
 import { useBodyScrollLock } from "../lib/hooks";
+import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { ProjectArtwork } from "./ProjectArt";
 
 type ProjectModalProps = {
@@ -12,17 +14,22 @@ type ProjectModalProps = {
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useBodyScrollLock(true);
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
+    const rootEl = document.getElementById("root");
+    const previousInert = rootEl?.inert ?? false;
+    if (rootEl) rootEl.inert = true;
     closeRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab" || !panelRef.current) return;
@@ -44,11 +51,12 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      if (rootEl) rootEl.inert = previousInert;
       previouslyFocused?.focus?.();
     };
-  }, [onClose]);
+  }, []);
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-6"
       onClick={(event) => {
@@ -102,13 +110,13 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             <a href={project.repo} target="_blank" rel="noreferrer noopener" className="btn btn-primary">
               <Github aria-hidden="true" size={15} />
               Source code
-              <span className="sr-only">for {project.name} (opens in a new tab)</span>
+              <span className="sr-only"> for {project.name} (opens in a new tab)</span>
             </a>
             {project.live ? (
               <a href={project.live} target="_blank" rel="noreferrer noopener" className="btn btn-ghost">
                 <ExternalLink aria-hidden="true" size={15} />
                 Live demo
-                <span className="sr-only">for {project.name} (opens in a new tab)</span>
+                <span className="sr-only"> for {project.name} (opens in a new tab)</span>
               </a>
             ) : (
               <span className="inline-flex items-center gap-2 rounded-full border border-line border-dashed px-4 py-2 text-[0.8rem] text-faint">
@@ -147,6 +155,15 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 </li>
               ))}
             </ul>
+          </section>
+
+          <section>
+            <h3 className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-faint">
+              System architecture
+            </h3>
+            <div className="mt-3">
+              <ArchitectureDiagram spec={project.architecture} projectName={project.name} />
+            </div>
           </section>
 
           <section>
@@ -203,6 +220,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -13,10 +13,16 @@ import { Projects } from "./components/Projects";
 import { Skills } from "./components/Skills";
 import { useBodyScrollLock, useRevealOnScroll, useTheme } from "./lib/hooks";
 
+const basePath = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
+const normalizedPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/";
+const relativePath =
+  basePath && (normalizedPath === basePath || normalizedPath.startsWith(`${basePath}/`))
+    ? normalizedPath.slice(basePath.length) || "/"
+    : normalizedPath;
 const knownPaths = new Set(["/", "/index.html"]);
 const INTRO_KEY = "mn-intro-seen";
 
-const isKnownPath = knownPaths.has(window.location.pathname.replace(/\/$/, "") || "/");
+const isKnownPath = knownPaths.has(relativePath);
 
 /** Decide once per page load so React re-renders cannot re-trigger the intro. */
 let introDecision: boolean | undefined;
@@ -62,9 +68,7 @@ export default function App() {
         >
           Skip to content
         </a>
-        <div id="main">
-          <NotFound />
-        </div>
+        <NotFound />
       </>
     );
   }

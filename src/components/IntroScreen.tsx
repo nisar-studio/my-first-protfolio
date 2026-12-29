@@ -20,34 +20,53 @@ type Props = {
  */
 export function IntroScreen({ onDone }: Props) {
   const [leaving, setLeaving] = useState(false);
+  const leavingRef = useRef(false);
   const finished = useRef(false);
   const doneRef = useRef(onDone);
+  const timersRef = useRef<number[]>([]);
   doneRef.current = onDone;
 
-  const leave = useCallback(() => setLeaving(true), []);
+  const schedule = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms);
+    timersRef.current.push(id);
+    return id;
+  }, []);
+
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  }, []);
 
   const complete = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
+    clearTimers();
     doneRef.current();
+  }, [clearTimers]);
+
+  const leave = useCallback(() => {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    setLeaving(true);
   }, []);
 
   useEffect(() => {
-    const bootTimer = window.setTimeout(leave, BOOT_MS);
-    const doneTimer = window.setTimeout(complete, BOOT_MS + LEAVE_MS);
-    return () => {
-      window.clearTimeout(bootTimer);
-      window.clearTimeout(doneTimer);
-    };
-  }, [leave, complete]);
+    schedule(leave, BOOT_MS);
+    schedule(complete, BOOT_MS + LEAVE_MS);
+    return clearTimers;
+  }, [leave, complete, schedule, clearTimers]);
 
   const skip = useCallback(() => {
+    if (leavingRef.current) return;
+    clearTimers();
     leave();
-    window.setTimeout(complete, 700);
-  }, [leave, complete]);
+    schedule(complete, LEAVE_MS);
+  }, [leave, complete, clearTimers, schedule]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("button") && (event.key === "Enter" || event.key === " ")) return;
       if (event.key === "Escape" || event.key === "Enter" || event.key === " ") skip();
     };
     window.addEventListener("keydown", onKey);

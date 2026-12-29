@@ -1,6 +1,12 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { ArrowUpRight, Check, ExternalLink, Github } from "lucide-react";
-import { projects, type Project } from "../data/projects";
+import {
+  additionalProjects,
+  featuredProjects,
+  projects,
+  selectedProjects,
+  type Project,
+} from "../data/projects";
 import { profile } from "../data/profile";
 import { ProjectArtwork } from "./ProjectArt";
 import { ProjectModal } from "./ProjectModal";
@@ -34,7 +40,7 @@ function CardActions({ project, onOpen }: { project: Project; onOpen: () => void
           size={14}
           className="text-violet transition-transform duration-200 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5"
         />
-        <span className="sr-only">for {project.name}</span>
+        <span className="sr-only"> for {project.name}</span>
       </button>
       <div className="flex items-center gap-1">
         <a
@@ -64,10 +70,11 @@ function CardActions({ project, onOpen }: { project: Project; onOpen: () => void
 
 export function Projects() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
-  const featured = projects.find((project) => project.featured) ?? projects[0];
-  const rest = projects.filter((project) => project.id !== featured.id);
+  const featured = featuredProjects[0] ?? projects[0];
+  const rest = selectedProjects;
+  const liveCount = projects.filter((project) => project.live).length;
 
-  const closeModal = () => setActiveProject(null);
+  const closeModal = useCallback(() => setActiveProject(null), []);
 
   return (
     <>
@@ -79,7 +86,7 @@ export function Projects() {
             Selected <span className="font-serif italic font-normal text-muted">projects</span>
           </>
         }
-        description="Five builds, each solving a problem I actually ran into. Three have working deployments; the rest run locally from a documented repository."
+        description={`Curated from 11 public repositories on GitHub — ${selectedProjects.length + 1} primary case studies plus ${additionalProjects.length} hackathon builds. ${liveCount} have live deployments; every modal includes its system architecture diagram.`}
         aside={
           <a
             href={profile.github}
@@ -94,7 +101,7 @@ export function Projects() {
               size={13}
               className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
             />
-            <span className="sr-only">(opens GitHub in a new tab)</span>
+            <span className="sr-only"> (opens GitHub in a new tab)</span>
           </a>
         }
       >
@@ -115,6 +122,11 @@ export function Projects() {
                     </button>
                   </h3>
                   <p className="mt-1 text-[0.82rem] text-violet">{featured.subtitle}</p>
+                  {featured.metrics ? (
+                    <p className="mt-2 font-mono text-[0.66rem] uppercase tracking-[0.1em] text-cyan/90">
+                      {featured.metrics}
+                    </p>
+                  ) : null}
                   <p className="mt-4 text-[0.92rem] leading-relaxed text-muted">{featured.summary}</p>
                   <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Featured project technologies">
                     {featured.stack.slice(0, 6).map((tech) => (
@@ -142,7 +154,7 @@ export function Projects() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             {rest.map((project, index) => (
-              <Reveal key={project.id} delay={index * 70}>
+              <Reveal key={project.id} delay={index * 60}>
                 <article className="panel project-card group flex h-full flex-col overflow-hidden hover:border-line-strong">
                   <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-[#0a0a12]">
                     <div className="absolute inset-0 transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]">
@@ -158,6 +170,11 @@ export function Projects() {
                         </button>
                       </h3>
                       <p className="mt-1 text-[0.78rem] text-muted">{project.subtitle}</p>
+                      {project.metrics ? (
+                        <p className="mt-1.5 font-mono text-[0.62rem] uppercase tracking-[0.08em] text-cyan/80">
+                          {project.metrics}
+                        </p>
+                      ) : null}
                       <p className="mt-3 line-clamp-3 text-[0.84rem] leading-relaxed text-muted">
                         {project.summary}
                       </p>
@@ -176,6 +193,40 @@ export function Projects() {
               </Reveal>
             ))}
           </div>
+
+          {additionalProjects.length > 0 ? (
+            <Reveal delay={120}>
+              <div className="mt-8 border-t border-line pt-7">
+                <p className="eyebrow">Hackathon &amp; specialized builds</p>
+                <div className="mt-4 grid gap-3 md:grid-cols-2">
+                  {additionalProjects.map((project) => (
+                    <article
+                      key={project.id}
+                      className="panel flex h-full flex-col justify-between gap-4 p-5 transition-colors hover:border-line-strong"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-[0.98rem] font-medium tracking-[-0.015em] text-ink">
+                            <button type="button" onClick={() => setActiveProject(project)} className="text-left">
+                              {project.name}
+                            </button>
+                          </h3>
+                          {project.metrics ? (
+                            <span className="font-mono text-[0.6rem] uppercase tracking-[0.08em] text-cyan/85">
+                              {project.metrics}
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-1 text-[0.76rem] text-muted">{project.subtitle}</p>
+                        <p className="mt-2.5 text-[0.82rem] leading-relaxed text-muted">{project.summary}</p>
+                      </div>
+                      <CardActions project={project} onOpen={() => setActiveProject(project)} />
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          ) : null}
         </div>
       </Section>
 

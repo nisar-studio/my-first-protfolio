@@ -117,30 +117,51 @@ function plate(
   return new THREE.Mesh(geometry, material);
 }
 
+function getThemeConfig(dark: boolean) {
+  return {
+    armor: dark ? 0x5b6377 : 0x6b7387,
+    armorLight: dark ? 0x8d97ad : 0xa8b2c6,
+    face: dark ? 0x3f4658 : 0x525a6c,
+    rubber: dark ? 0x1a1d26 : 0x2a2d38,
+    seam: dark ? 0x9d7bff : 0x6a45f0,
+    keyIntensity: dark ? 5.0 : 2.9,
+    topIntensity: dark ? 2.4 : 1.8,
+    rimVioletIntensity: dark ? 30 : 16,
+    rimCyanIntensity: dark ? 24 : 14,
+    fillIntensity: dark ? 1.5 : 1.6,
+    ambientIntensity: dark ? 0.8 : 1.3,
+    exposure: dark ? 1.15 : 1.0,
+    haloOpacity: dark ? 0.16 : 0.1,
+    bloomOpacity: dark ? 0.55 : 0.4,
+    sweepOpacity: dark ? 0.5 : 0.38,
+  };
+}
+
 function createMaterials(dark: boolean) {
+  const palette = getThemeConfig(dark);
   const armor = new THREE.MeshStandardMaterial({
-    color: dark ? 0x5b6377 : 0x6b7387,
+    color: palette.armor,
     metalness: 0.72,
     roughness: 0.32,
     envMapIntensity: 1.5,
     flatShading: true,
   });
   const armorLight = new THREE.MeshStandardMaterial({
-    color: dark ? 0x8d97ad : 0xa8b2c6,
+    color: palette.armorLight,
     metalness: 0.86,
     roughness: 0.2,
     envMapIntensity: 1.7,
     flatShading: true,
   });
   const face = new THREE.MeshStandardMaterial({
-    color: dark ? 0x3f4658 : 0x525a6c,
+    color: palette.face,
     metalness: 0.88,
     roughness: 0.26,
     envMapIntensity: 1.65,
     flatShading: true,
   });
   const rubber = new THREE.MeshStandardMaterial({
-    color: dark ? 0x1a1d26 : 0x2a2d38,
+    color: palette.rubber,
     metalness: 0.3,
     roughness: 0.8,
     flatShading: true,
@@ -154,7 +175,7 @@ function createMaterials(dark: boolean) {
     toneMapped: false,
   });
   const seam = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(0x9d7bff),
+    color: new THREE.Color(palette.seam),
     transparent: true,
     opacity: 0,
     toneMapped: false,
@@ -180,47 +201,44 @@ export function createAndroidScene(
     return null;
   }
 
-  const dark = theme === "dark";
+  let isDark = theme === "dark";
+  let themeConfig = getThemeConfig(isDark);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = dark ? 1.15 : 1.0;
+  renderer.toneMappingExposure = themeConfig.exposure;
   renderer.setClearAlpha(0);
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  let env = buildEnvironment(renderer, !dark);
+  let env = buildEnvironment(renderer, !isDark);
   scene.environment = env;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   camera.position.set(0, 0.14, 4.7);
   camera.lookAt(0, -0.1, 0);
 
-  const materials = createMaterials(dark);
+  const materials = createMaterials(isDark);
+  const ownedTextures: THREE.Texture[] = [];
 
   // ------------------------------------------------------------------ lights
-  const key = new THREE.DirectionalLight(0xffffff, dark ? 5.0 : 2.9);
+  const key = new THREE.DirectionalLight(0xffffff, themeConfig.keyIntensity);
   key.position.set(-3.4, 4.2, 4.6);
 
-  const top = new THREE.DirectionalLight(0xd9e3ff, dark ? 2.4 : 1.8);
+  const top = new THREE.DirectionalLight(0xd9e3ff, themeConfig.topIntensity);
   top.position.set(1.4, 5.0, 1.2);
 
-  const rimViolet = new THREE.PointLight(0x8f6bff, dark ? 30 : 16, 16, 2);
+  const rimViolet = new THREE.PointLight(0x8f6bff, themeConfig.rimVioletIntensity, 16, 2);
   rimViolet.position.set(3.2, 1.2, -2.0);
 
-  const rimCyan = new THREE.PointLight(0x4ce6ff, dark ? 24 : 14, 16, 2);
+  const rimCyan = new THREE.PointLight(0x4ce6ff, themeConfig.rimCyanIntensity, 16, 2);
   rimCyan.position.set(-3.0, -1.2, 1.6);
 
-  const fill = new THREE.DirectionalLight(0xb8c4ff, dark ? 1.5 : 1.6);
+  const fill = new THREE.DirectionalLight(0xb8c4ff, themeConfig.fillIntensity);
   fill.position.set(2.5, -2.0, 3.2);
 
-  scene.add(
-    key,
-    top,
-    rimViolet,
-    rimCyan,
-    fill,
-    new THREE.AmbientLight(0x9aa2c4, dark ? 0.8 : 1.3),
-  );
+  const ambient = new THREE.AmbientLight(0x9aa2c4, themeConfig.ambientIntensity);
+
+  scene.add(key, top, rimViolet, rimCyan, fill, ambient);
 
   // ------------------------------------------------------------------- model
   const root = new THREE.Group();
@@ -390,8 +408,10 @@ export function createAndroidScene(
   }
 
   // A soft bloom in front of the visor sells the light source.
+  const bloomTexture = radialTexture(1, 0.32);
+  ownedTextures.push(bloomTexture);
   const bloomMaterial = new THREE.MeshBasicMaterial({
-    map: radialTexture(1, 0.32),
+    map: bloomTexture,
     color: new THREE.Color(0x6fe8ff),
     transparent: true,
     opacity: 0,
@@ -491,24 +511,26 @@ export function createAndroidScene(
   }
 
   // Scan sweep that crosses the face after assembly.
-  const sweep = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.98, 0.05),
-    new THREE.MeshBasicMaterial({
-      map: radialTexture(1, 0.45),
-      color: new THREE.Color(0x9ef7ff),
-      transparent: true,
-      opacity: 0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      toneMapped: false,
-    }),
-  );
+  const sweepTexture = radialTexture(1, 0.45);
+  ownedTextures.push(sweepTexture);
+  const sweepMaterial = new THREE.MeshBasicMaterial({
+    map: sweepTexture,
+    color: new THREE.Color(0x9ef7ff),
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const sweep = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.05), sweepMaterial);
   sweep.position.set(0, 0.58, 0.56);
   head.add(sweep);
 
   // Soft halo behind the head so it separates from the page.
+  const haloTexture = radialTexture(1, 0.4);
+  ownedTextures.push(haloTexture);
   const haloMaterial = new THREE.MeshBasicMaterial({
-    map: radialTexture(1, 0.4),
+    map: haloTexture,
     color: new THREE.Color(0x7c6bff),
     transparent: true,
     opacity: 0,
@@ -524,6 +546,7 @@ export function createAndroidScene(
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   const onPointerMove = (event: PointerEvent) => {
     const rect = host.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     pointer.tx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.ty = ((event.clientY - rect.top) / rect.height) * 2 - 1;
   };
@@ -536,40 +559,18 @@ export function createAndroidScene(
     host.addEventListener("pointerleave", onPointerLeave);
   }
 
-  const resize = () => {
-    const width = host.clientWidth || 1;
-    const height = host.clientHeight || 1;
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.fov = 30;
-    camera.updateProjectionMatrix();
-
-    // Frame the head by height, then back off if the canvas is too narrow for it.
-    const visibleHeight = 2.3;
-    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-    let distance = visibleHeight / 2 / tanHalfFov;
-    const visibleWidth = visibleHeight * camera.aspect;
-    if (visibleWidth < 1.75) distance *= 1.75 / visibleWidth;
-    camera.position.z = distance;
-  };
-  resize();
-  const observer = new ResizeObserver(resize);
-  observer.observe(host);
-
-  const clock = new THREE.Clock();
-  let boot = 0;
+  let disposed = false;
+  let contextLost = false;
+  let boot = reduceMotion ? 1 : 0;
   let frame = 0;
-  let started = false;
+  let started = reduceMotion;
   let waited = 0;
   const BOOT_SECONDS = 2.4;
-  root.visible = false;
+  root.visible = started;
 
-  const render = () => {
-    frame = requestAnimationFrame(render);
-    const delta = Math.min(clock.getDelta(), 0.05);
-    const time = clock.elapsedTime;
+  const clock = new THREE.Clock();
 
-    // Wait for the intro veil to lift so the android assembles as it is revealed.
+  const applyFrame = (delta: number, time: number) => {
     if (!started) {
       waited += delta;
       started =
@@ -593,8 +594,8 @@ export function createAndroidScene(
       part.glow?.(easeOutCubic(clamp01((boot - 0.62) / 0.38)));
     }
 
-    haloMaterial.opacity = easeOutCubic(clamp01((boot - 0.3) / 0.7)) * (dark ? 0.16 : 0.1);
-    bloomMaterial.opacity = easeOutCubic(clamp01((boot - 0.62) / 0.38)) * (dark ? 0.55 : 0.4);
+    haloMaterial.opacity = easeOutCubic(clamp01((boot - 0.3) / 0.7)) * themeConfig.haloOpacity;
+    bloomMaterial.opacity = easeOutCubic(clamp01((boot - 0.62) / 0.38)) * themeConfig.bloomOpacity;
 
     // Idle drift + pointer parallax, both frame-rate independent.
     pointer.x += (pointer.tx - pointer.x) * Math.min(1, delta * 3.2);
@@ -608,50 +609,128 @@ export function createAndroidScene(
 
     // Scan sweep runs a few seconds after the boot, then repeats slowly.
     const sweepCycle = (time - BOOT_SECONDS) % 6.5;
-    if (boot >= 1 && sweepCycle > 0 && sweepCycle < 1.5) {
+    if (!reduceMotion && boot >= 1 && sweepCycle > 0 && sweepCycle < 1.5) {
       const t = sweepCycle / 1.5;
       sweep.position.y = 0.55 - t * 1.2;
-      (sweep.material as THREE.MeshBasicMaterial).opacity =
-        Math.sin(t * Math.PI) * (dark ? 0.5 : 0.38);
+      sweepMaterial.opacity = Math.sin(t * Math.PI) * themeConfig.sweepOpacity;
     } else {
-      (sweep.material as THREE.MeshBasicMaterial).opacity = 0;
+      sweepMaterial.opacity = 0;
     }
+  };
 
+  const renderOnce = () => {
+    if (disposed || contextLost) return;
+    applyFrame(0, 0);
     renderer.render(scene, camera);
   };
-  render();
 
-  const setTheme = (next: "dark" | "light") => {
-    const isDark = next === "dark";
-    (materials.armor as THREE.MeshStandardMaterial).color.setHex(isDark ? 0x22252e : 0x3b4152);
-    (materials.armorLight as THREE.MeshStandardMaterial).color.setHex(isDark ? 0x3a4050 : 0x757d92);
-    (materials.face as THREE.MeshStandardMaterial).color.setHex(isDark ? 0x3f4658 : 0x525a6c);
-    (materials.rubber as THREE.MeshStandardMaterial).color.setHex(isDark ? 0x1a1d26 : 0x2a2d38);
-    (materials.seam as THREE.MeshBasicMaterial).color.setHex(isDark ? 0x9d7bff : 0x6a45f0);
-    key.intensity = isDark ? 5.0 : 2.9;
-    rimViolet.intensity = isDark ? 26 : 14;
-    rimCyan.intensity = isDark ? 20 : 12;
-    renderer.toneMappingExposure = isDark ? 1.15 : 1.0;
+  const render = () => {
+    if (disposed || contextLost) return;
+    frame = requestAnimationFrame(render);
+    const delta = Math.min(clock.getDelta(), 0.05);
+    applyFrame(delta, clock.elapsedTime);
+    renderer.render(scene, camera);
+  };
+
+  const resize = () => {
+    const width = host.clientWidth;
+    const height = host.clientHeight;
+    if (width <= 0 || height <= 0) return;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.fov = 30;
+    camera.updateProjectionMatrix();
+
+    // Frame the head by height, then back off if the canvas is too narrow for it.
+    const visibleHeight = 2.3;
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    let distance = visibleHeight / 2 / tanHalfFov;
+    const visibleWidth = visibleHeight * camera.aspect;
+    if (visibleWidth < 1.75) distance *= 1.75 / visibleWidth;
+    camera.position.z = distance;
+    camera.lookAt(0, -0.1, 0);
+    if (reduceMotion) renderOnce();
+  };
+  resize();
+  const observer = new ResizeObserver(resize);
+  observer.observe(host);
+
+  const onContextLost = (event: Event) => {
+    event.preventDefault();
+    contextLost = true;
+    cancelAnimationFrame(frame);
+    frame = 0;
+  };
+  const onContextRestored = () => {
+    if (disposed) return;
+    contextLost = false;
     const nextEnv = buildEnvironment(renderer, !isDark);
     if (nextEnv) {
       env?.dispose();
       env = nextEnv;
       scene.environment = env;
     }
+    if (reduceMotion) renderOnce();
+    else render();
+  };
+  renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+  renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
+
+  if (reduceMotion) renderOnce();
+  else render();
+
+  const setTheme = (next: "dark" | "light") => {
+    isDark = next === "dark";
+    themeConfig = getThemeConfig(isDark);
+    materials.armor.color.setHex(themeConfig.armor);
+    materials.armorLight.color.setHex(themeConfig.armorLight);
+    materials.face.color.setHex(themeConfig.face);
+    materials.rubber.color.setHex(themeConfig.rubber);
+    materials.seam.color.setHex(themeConfig.seam);
+    key.intensity = themeConfig.keyIntensity;
+    top.intensity = themeConfig.topIntensity;
+    rimViolet.intensity = themeConfig.rimVioletIntensity;
+    rimCyan.intensity = themeConfig.rimCyanIntensity;
+    fill.intensity = themeConfig.fillIntensity;
+    ambient.intensity = themeConfig.ambientIntensity;
+    renderer.toneMappingExposure = themeConfig.exposure;
+    if (!contextLost) {
+      const nextEnv = buildEnvironment(renderer, !isDark);
+      if (nextEnv) {
+        env?.dispose();
+        env = nextEnv;
+        scene.environment = env;
+      }
+    }
+    if (reduceMotion) renderOnce();
   };
 
   const dispose = () => {
+    disposed = true;
     cancelAnimationFrame(frame);
     observer.disconnect();
     window.removeEventListener("pointermove", onPointerMove);
     host.removeEventListener("pointerleave", onPointerLeave);
+    renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+    renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
+    const disposedMaterials = new Set<THREE.Material>();
     scene.traverse((object) => {
       const mesh = object as THREE.Mesh;
       mesh.geometry?.dispose?.();
       const material = mesh.material;
-      if (Array.isArray(material)) material.forEach((item) => item.dispose());
-      else material?.dispose?.();
+      if (Array.isArray(material)) {
+        material.forEach((item) => {
+          if (!disposedMaterials.has(item)) {
+            disposedMaterials.add(item);
+            item.dispose();
+          }
+        });
+      } else if (material && !disposedMaterials.has(material)) {
+        disposedMaterials.add(material);
+        material.dispose();
+      }
     });
+    ownedTextures.forEach((texture) => texture.dispose());
     env?.dispose();
     renderer.dispose();
     renderer.domElement.remove();

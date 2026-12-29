@@ -1,5 +1,9 @@
-import type { JSX, ReactNode } from "react";
+import { useId, type JSX, type ReactNode } from "react";
 import type { ProjectVisual } from "../data/projects";
+
+function useSvgId(prefix: string) {
+  return `${prefix}-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+}
 
 const FONT = "Inter, system-ui, sans-serif";
 const INK = "rgba(255,255,255,0.86)";
@@ -14,6 +18,8 @@ const GREEN = "#6ee7a8";
 const ROSE = "#ff8a9b";
 
 function Chrome({ title, badge }: { title: string; badge?: string }) {
+  const badgeWidth = badge ? Math.max(78, Math.round(badge.length * 5.4 + 26)) : 0;
+  const badgeX = 612 - badgeWidth;
   return (
     <g>
       <circle cx="34" cy="28" r="4" fill="rgba(255,255,255,0.16)" />
@@ -24,9 +30,24 @@ function Chrome({ title, badge }: { title: string; badge?: string }) {
       </text>
       {badge ? (
         <g>
-          <rect x="534" y="20" width="78" height="18" rx="9" fill="rgba(149,124,255,0.14)" stroke="rgba(149,124,255,0.3)" />
-          <circle cx="546" cy="29" r="2.4" fill={VIOLET} />
-          <text x="553" y="32.4" fill="rgba(200,188,255,0.95)" fontFamily={FONT} fontSize="8.2" fontWeight="500">
+          <rect
+            x={badgeX}
+            y="20"
+            width={badgeWidth}
+            height="18"
+            rx="9"
+            fill="rgba(149,124,255,0.14)"
+            stroke="rgba(149,124,255,0.3)"
+          />
+          <circle cx={badgeX + 12} cy="29" r="2.4" fill={VIOLET} />
+          <text
+            x={badgeX + 19}
+            y="32.4"
+            fill="rgba(200,188,255,0.95)"
+            fontFamily={FONT}
+            fontSize="8.2"
+            fontWeight="500"
+          >
             {badge}
           </text>
         </g>
@@ -62,21 +83,22 @@ function GridDefs({ id }: { id: string }) {
 }
 
 function FinoraArt() {
+  const uid = useSvgId("finora");
   return (
     <Frame label="Finora AI interface concept: balance chart beside an AI coach that cites its sources.">
-      <GridDefs id="finora" />
-      <rect width="640" height="400" fill="url(#finora-grid)" />
+      <GridDefs id={uid} />
+      <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
-        <linearGradient id="finora-area" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${uid}-area`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={VIOLET} stopOpacity="0.45" />
           <stop offset="100%" stopColor={VIOLET} stopOpacity="0" />
         </linearGradient>
-        <radialGradient id="finora-glow" cx="20%" cy="20%" r="70%">
+        <radialGradient id={`${uid}-glow`} cx="20%" cy="20%" r="70%">
           <stop offset="0%" stopColor="#957cff" stopOpacity="0.16" />
           <stop offset="100%" stopColor="#957cff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="640" height="400" fill="url(#finora-glow)" />
+      <rect width="640" height="400" fill={`url(#${uid}-glow)`} />
       <Chrome title="finora — your financial coach" badge="grounded" />
 
       <g>
@@ -103,7 +125,7 @@ function FinoraArt() {
           />
           <path
             d="M0 92 L38 78 L76 84 L114 58 L152 64 L190 36 L232 44 L262 20 L262 104 L0 104 Z"
-            fill="url(#finora-area)"
+            fill={`url(#${uid}-area)`}
           />
           <circle cx="262" cy="20" r="3.5" fill="#fff" />
           <circle cx="262" cy="20" r="7" fill="none" stroke={VIOLET} strokeOpacity="0.4" />
@@ -214,17 +236,18 @@ function FinoraArt() {
 }
 
 function ResearchArt() {
+  const uid = useSvgId("research");
   return (
     <Frame label="ResearchAI concept: document chunks retrieved into a grounded chat answer with flashcards.">
-      <GridDefs id="research" />
-      <rect width="640" height="400" fill="url(#research-grid)" />
+      <GridDefs id={uid} />
+      <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
-        <radialGradient id="research-glow" cx="70%" cy="30%" r="70%">
+        <radialGradient id={`${uid}-glow`} cx="70%" cy="30%" r="70%">
           <stop offset="0%" stopColor="#56e0d3" stopOpacity="0.1" />
           <stop offset="100%" stopColor="#56e0d3" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="640" height="400" fill="url(#research-glow)" />
+      <rect width="640" height="400" fill={`url(#${uid}-glow)`} />
       <Chrome title="researchai — document workspace" badge="rag" />
 
       <g>
@@ -324,18 +347,18 @@ function ResearchArt() {
         </text>
 
         <g>
-          <rect x="378" y="326" width="120" height="30" rx="8" fill="rgba(149,124,255,0.1)" stroke="rgba(149,124,255,0.22)" />
-          <text x="390" y="340" fill={DIM} fontFamily={FONT} fontSize="6.4">
+          <rect x="378" y="326" width="102" height="30" rx="8" fill="rgba(149,124,255,0.1)" stroke="rgba(149,124,255,0.22)" />
+          <text x="388" y="340" fill={DIM} fontFamily={FONT} fontSize="6.4">
             FLASHCARDS
           </text>
-          <text x="390" y="350" fill={INK} fontFamily={FONT} fontSize="9" fontWeight="600">
+          <text x="388" y="350" fill={INK} fontFamily={FONT} fontSize="9" fontWeight="600">
             12 generated
           </text>
-          <rect x="470" y="326" width="120" height="30" rx="8" fill="rgba(242,182,109,0.08)" stroke="rgba(242,182,109,0.2)" />
-          <text x="482" y="340" fill={DIM} fontFamily={FONT} fontSize="6.4">
+          <rect x="492" y="326" width="102" height="30" rx="8" fill="rgba(242,182,109,0.08)" stroke="rgba(242,182,109,0.2)" />
+          <text x="502" y="340" fill={DIM} fontFamily={FONT} fontSize="6.4">
             QUIZ
           </text>
-          <text x="482" y="350" fill={INK} fontFamily={FONT} fontSize="9" fontWeight="600">
+          <text x="502" y="350" fill={INK} fontFamily={FONT} fontSize="9" fontWeight="600">
             10 questions
           </text>
         </g>
@@ -345,6 +368,7 @@ function ResearchArt() {
 }
 
 function ComplyArt() {
+  const uid = useSvgId("comply");
   const rows = [
     { label: "Business registration", state: "ok" },
     { label: "Tax clearance certificate", state: "ok" },
@@ -354,15 +378,15 @@ function ComplyArt() {
   ];
   return (
     <Frame label="ComplyFlow concept: requirement checklist with a 75 percent readiness score and remediation tasks.">
-      <GridDefs id="comply" />
-      <rect width="640" height="400" fill="url(#comply-grid)" />
+      <GridDefs id={uid} />
+      <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
-        <radialGradient id="comply-glow" cx="30%" cy="80%" r="70%">
+        <radialGradient id={`${uid}-glow`} cx="30%" cy="80%" r="70%">
           <stop offset="0%" stopColor="#957cff" stopOpacity="0.12" />
           <stop offset="100%" stopColor="#957cff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="640" height="400" fill="url(#comply-glow)" />
+      <rect width="640" height="400" fill={`url(#${uid}-glow)`} />
       <Chrome title="complyflow — nova tech certification" badge="agent running" />
 
       <g>
@@ -427,10 +451,10 @@ function ComplyArt() {
         <text x="418" y="92" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.2">
           READINESS
         </text>
-        <text x="418" y="198" textAnchor="middle" fill={FAINT} fontFamily={FONT} fontSize="6.6">
+        <text x="418" y="198" textAnchor="start" fill={FAINT} fontFamily={FONT} fontSize="6.6">
           re-verify after remediation
         </text>
-        <text x="530" y="198" textAnchor="middle" fill={FAINT} fontFamily={FONT} fontSize="6.6">
+        <text x="594" y="198" textAnchor="end" fill={FAINT} fontFamily={FONT} fontSize="6.6">
           audit trail
         </text>
         <line x1="418" y1="210" x2="594" y2="210" stroke={LINE} />
@@ -461,22 +485,23 @@ function ComplyArt() {
 }
 
 function BynovixArt() {
+  const uid = useSvgId("bynovix");
   const modules = ["Overview", "Analytics", "Insights", "Forecasts", "Security"];
   return (
     <Frame label="Bynovix AI concept: enterprise dashboard with KPI tiles, an analytics chart and a governed security feed.">
-      <GridDefs id="bynovix" />
-      <rect width="640" height="400" fill="url(#bynovix-grid)" />
+      <GridDefs id={uid} />
+      <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
-        <linearGradient id="bynovix-bars" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${uid}-bars`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={CYAN} stopOpacity="0.75" />
-          <stop offset="100%" stopColor={CYAN} stopOpacity="0.12" />
+          <stop offset="100%" stopColor={CYAN} stopOpacity="0.18" />
         </linearGradient>
-        <radialGradient id="bynovix-glow" cx="80%" cy="15%" r="70%">
+        <radialGradient id={`${uid}-glow`} cx="80%" cy="15%" r="70%">
           <stop offset="0%" stopColor="#56e0d3" stopOpacity="0.09" />
           <stop offset="100%" stopColor="#56e0d3" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="640" height="400" fill="url(#bynovix-glow)" />
+      <rect width="640" height="400" fill={`url(#${uid}-glow)`} />
       <Chrome title="bynovix — enterprise intelligence" badge="governed" />
 
       <g>
@@ -530,31 +555,39 @@ function BynovixArt() {
         <text x="176" y="168" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.1">
           SEGMENT PERFORMANCE
         </text>
-        <text x="400" y="168" textAnchor="end" fill={FAINT} fontFamily={FONT} fontSize="6.2">
-          last 6 quarters
+        <text x="422" y="168" textAnchor="end" fill={FAINT} fontFamily={FONT} fontSize="6.2">
+          last 10 periods
         </text>
         {[22, 38, 30, 52, 44, 66, 58, 74, 62, 86].map((h, i) => (
           <rect
             key={i}
-            x={176 + i * 24}
+            x={176 + i * 25}
             y={330 - h}
-            width="13"
+            width="14"
             height={h}
             rx="3"
-            fill={i > 6 ? "rgba(86,224,211,0.6)" : "rgba(255,255,255,0.1)"}
+            fill={i > 6 ? `url(#${uid}-bars)` : "rgba(255,255,255,0.1)"}
           />
         ))}
         <path
-          d="M182 292 L206 278 L230 286 L254 262 L278 270 L302 248 L326 256 L350 232 L374 240 L398 216"
+          d="M183 292 L208 278 L233 286 L258 262 L283 270 L308 248 L333 256 L358 232 L383 240 L408 216"
           fill="none"
           stroke={VIOLET}
           strokeWidth="1.6"
           strokeLinecap="round"
         />
-        <circle cx="398" cy="216" r="3" fill={VIOLET} />
-        <line x1="176" y1="330" x2="398" y2="330" stroke="rgba(255,255,255,0.1)" />
-        {["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"].map((label, i) => (
-          <text key={label} x={176 + i * 44} y="346" fill={FAINT} fontFamily={FONT} fontSize="6.2">
+        <circle cx="408" cy="216" r="3" fill={VIOLET} />
+        <line x1="176" y1="330" x2="422" y2="330" stroke="rgba(255,255,255,0.1)" />
+        {["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10"].map((label, i) => (
+          <text
+            key={label}
+            x={183 + i * 25}
+            y="346"
+            textAnchor="middle"
+            fill={FAINT}
+            fontFamily={FONT}
+            fontSize="6.2"
+          >
             {label}
           </text>
         ))}
@@ -595,21 +628,22 @@ function BynovixArt() {
 }
 
 function SupplyArt() {
+  const uid = useSvgId("supply");
   const stages = ["Monitor", "Detect", "Plan", "Act", "Verify"];
   return (
     <Frame label="Supply chain agent concept: a rerouted delivery network beside a recovery loop with verification.">
-      <GridDefs id="supply" />
-      <rect width="640" height="400" fill="url(#supply-grid)" />
+      <GridDefs id={uid} />
+      <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
       <defs>
-        <radialGradient id="supply-glow" cx="25%" cy="25%" r="70%">
+        <radialGradient id={`${uid}-glow`} cx="25%" cy="25%" r="70%">
           <stop offset="0%" stopColor="#f2b66d" stopOpacity="0.1" />
           <stop offset="100%" stopColor="#f2b66d" stopOpacity="0" />
         </radialGradient>
-        <marker id="supply-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <marker id={`${uid}-arrow`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M 0 0 L 10 5 L 0 10 z" fill={CYAN} />
         </marker>
       </defs>
-      <rect width="640" height="400" fill="url(#supply-glow)" />
+      <rect width="640" height="400" fill={`url(#${uid}-glow)`} />
       <Chrome title="recovery agent — retail network" badge="replanned" />
 
       <g>
@@ -642,7 +676,7 @@ function SupplyArt() {
           fill="none"
           stroke={CYAN}
           strokeWidth="2"
-          markerEnd="url(#supply-arrow)"
+          markerEnd={`url(#${uid}-arrow)`}
         />
         <circle cx="152" cy="186" r="4" fill={CYAN} />
         <text x="134" y="174" fill={CYAN} fontFamily={FONT} fontSize="6.4">
@@ -721,12 +755,421 @@ function SupplyArt() {
   );
 }
 
+function FootballArt() {
+  const uid = useSvgId("football");
+  return (
+    <Frame label="Football Vision concept: 3D tactical pitch with Voronoi zones, offside plane, and an evidence-grounded AI analyst.">
+      <GridDefs id={uid} />
+      <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
+      <defs>
+        <radialGradient id={`${uid}-glow`} cx="35%" cy="45%" r="65%">
+          <stop offset="0%" stopColor="#56e0d3" stopOpacity="0.14" />
+          <stop offset="65%" stopColor="#957cff" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#0a0a12" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${uid}-pitch`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="rgba(22,64,56,0.45)" />
+          <stop offset="100%" stopColor="rgba(12,32,30,0.65)" />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="400" fill={`url(#${uid}-glow)`} />
+      <Chrome title="football vision — 3d tactical arena" badge="60 fps · v2.0" />
+
+      {/* Left: 3D perspective tactical pitch */}
+      <g>
+        <rect x="28" y="70" width="376" height="296" rx="12" fill={PANEL} stroke={LINE} />
+        <text x="46" y="92" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.2">
+          105M × 68M FIFA PITCH · RULE &amp; TACTICAL VISION
+        </text>
+        <text x="386" y="92" textAnchor="end" fill={CYAN} fontFamily={FONT} fontSize="6.4">
+          SIMULATED 10HZ → 60HZ
+        </text>
+
+        {/* Perspective pitch trapezoid */}
+        <polygon points="84,120 348,120 388,314 44,314" fill={`url(#${uid}-pitch)`} stroke="rgba(255,255,255,0.2)" strokeWidth="1.2" />
+        {/* Halfway line & center circle */}
+        <line x1="216" y1="120" x2="216" y2="314" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
+        <ellipse cx="216" cy="217" rx="34" ry="24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
+        {/* Penalty boxes */}
+        <polygon points="73,168 122,168 112,266 54,266" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1" />
+        <polygon points="310,168 359,168 378,266 320,266" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1" />
+
+        {/* Voronoi zone tint + Offside plane */}
+        <polygon points="216,120 348,120 330,217 216,217" fill="rgba(149,124,255,0.12)" />
+        <polygon points="84,120 216,120 216,314 44,314" fill="rgba(86,224,211,0.06)" />
+        <line x1="296" y1="120" x2="318" y2="314" stroke={AMBER} strokeWidth="1.5" strokeDasharray="4 3" />
+        <text x="303" y="135" fill={AMBER} fontFamily={FONT} fontSize="6" fontWeight="600">
+          OFFSIDE PLANE
+        </text>
+
+        {/* Passing network & 3D shot arc */}
+        <path d="M138,248 L196,204 L268,186" fill="none" stroke={CYAN} strokeWidth="1.5" strokeOpacity="0.65" />
+        <path d="M196,204 L242,256 L296,228" fill="none" stroke={CYAN} strokeWidth="1.3" strokeOpacity="0.45" />
+        <path d="M268,186 Q320,136 364,202" fill="none" stroke={VIOLET} strokeWidth="2" />
+        <circle cx="364" cy="202" r="3.5" fill="#fff" />
+        <text x="315" y="156" fill="#d9ceff" fontFamily={FONT} fontSize="6.4" fontWeight="600">
+          102 km/h · 0.34 xG
+        </text>
+
+        {/* Athletes */}
+        {[
+          { x: 138, y: 248, c: CYAN },
+          { x: 196, y: 204, c: CYAN },
+          { x: 242, y: 256, c: CYAN },
+          { x: 268, y: 186, c: CYAN },
+          { x: 296, y: 228, c: CYAN },
+          { x: 252, y: 148, c: VIOLET },
+          { x: 298, y: 174, c: VIOLET },
+          { x: 312, y: 244, c: VIOLET },
+          { x: 356, y: 214, c: VIOLET },
+        ].map((p, i) => (
+          <g key={i}>
+            <circle cx={p.x} cy={p.y} r="7" fill={p.c} fillOpacity="0.18" />
+            <circle cx={p.x} cy={p.y} r="3.8" fill={p.c} stroke="#0a0a12" strokeWidth="1" />
+          </g>
+        ))}
+
+        {/* Bottom HUD chips */}
+        <rect x="46" y="330" width="110" height="22" rx="6" fill="rgba(86,224,211,0.08)" stroke="rgba(86,224,211,0.22)" />
+        <text x="56" y="344" fill={CYAN} fontFamily={FONT} fontSize="6.4">
+          IFAB Laws 9–14 active
+        </text>
+        <rect x="164" y="330" width="114" height="22" rx="6" fill="rgba(149,124,255,0.08)" stroke="rgba(149,124,255,0.24)" />
+        <text x="174" y="344" fill="#d9ceff" fontFamily={FONT} fontSize="6.4">
+          Voronoi pitch control
+        </text>
+        <rect x="286" y="330" width="102" height="22" rx="6" fill="rgba(255,255,255,0.04)" stroke={LINE} />
+        <text x="296" y="344" fill={DIM} fontFamily={FONT} fontSize="6.4">
+          StatsBomb 360°
+        </text>
+      </g>
+
+      {/* Right top: Grounded AI Analyst */}
+      <g>
+        <rect x="418" y="70" width="194" height="162" rx="12" fill={PANEL} stroke={LINE} />
+        <text x="434" y="92" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.2">
+          GEMINI ANALYST
+        </text>
+        <rect x="434" y="106" width="162" height="44" rx="8" fill="rgba(255,255,255,0.04)" stroke={LINE} />
+        <rect x="444" y="118" width="138" height="4" rx="2" fill="rgba(255,255,255,0.3)" />
+        <rect x="444" y="128" width="118" height="4" rx="2" fill="rgba(255,255,255,0.2)" />
+        <rect x="444" y="138" width="90" height="4" rx="2" fill="rgba(255,255,255,0.14)" />
+
+        <text x="434" y="170" fill={DIM} fontFamily={FONT} fontSize="6.4" letterSpacing="1">
+          PRUNED CITATIONS
+        </text>
+        <rect x="434" y="179" width="76" height="18" rx="9" fill="rgba(110,231,168,0.1)" stroke="rgba(110,231,168,0.28)" />
+        <text x="443" y="191" fill={GREEN} fontFamily={FONT} fontSize="6.3">
+          Law 11 · Offside
+        </text>
+        <rect x="516" y="179" width="80" height="18" rx="9" fill="rgba(86,224,211,0.1)" stroke="rgba(86,224,211,0.28)" />
+        <text x="527" y="191" fill={CYAN} fontFamily={FONT} fontSize="6.3">
+          Event #evt_41
+        </text>
+        <text x="434" y="216" fill={FAINT} fontFamily={FONT} fontSize="6.2">
+          unverified IDs stripped before cache
+        </text>
+      </g>
+
+      {/* Right bottom: Telemetry */}
+      <g>
+        <rect x="418" y="244" width="194" height="122" rx="12" fill={PANEL} stroke={LINE} />
+        <text x="434" y="266" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.2">
+          BUILD &amp; DATA TRUST
+        </text>
+        {[
+          { label: "Offline pytest suite", val: "69 passed", c: GREEN },
+          { label: "Provenance tiers", val: "3 explicit", c: CYAN },
+          { label: "dist/ secret scan", val: "clean", c: GREEN },
+          { label: "Heatmaps / xG grid", val: "21 × 14", c: VIOLET },
+        ].map((row, i) => (
+          <g key={row.label}>
+            <text x="434" y={288 + i * 20} fill={DIM} fontFamily={FONT} fontSize="6.8">
+              {row.label}
+            </text>
+            <text x="596" y={288 + i * 20} textAnchor="end" fill={row.c} fontFamily={FONT} fontSize="6.8" fontWeight="600">
+              {row.val}
+            </text>
+          </g>
+        ))}
+      </g>
+    </Frame>
+  );
+}
+
+function BizPilotArt() {
+  const uid = useSvgId("bizpilot");
+  const steps = [
+    { label: "1. Intent JSON", note: "Groq gpt-oss-120b", c: VIOLET },
+    { label: "2. Stock check", note: "15 avail vs 20 req", c: AMBER },
+    { label: "3. Risk guard", note: "72h duplicate check", c: CYAN },
+    { label: "4. Human gate", note: "Edit qty → 10", c: GREEN },
+  ];
+  return (
+    <Frame label="BizPilot AI concept: multilingual Kanglish order intake flowing through a 4-step bounded agent trace to GST quotation.">
+      <GridDefs id={uid} />
+      <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
+      <defs>
+        <radialGradient id={`${uid}-glow`} cx="22%" cy="22%" r="70%">
+          <stop offset="0%" stopColor="#957cff" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#957cff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="640" height="400" fill={`url(#${uid}-glow)`} />
+      <Chrome title="bizpilot ai — kaveri vastra retail" badge="groq live" />
+
+      {/* Left: Voice / Kanglish input + 4-step trace */}
+      <g>
+        <rect x="28" y="70" width="298" height="296" rx="12" fill={PANEL} stroke={LINE} />
+        <text x="46" y="92" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.2">
+          VOICE / KANGLISH ORDER INTAKE
+        </text>
+        <rect x="46" y="106" width="262" height="54" rx="9" fill="rgba(149,124,255,0.09)" stroke="rgba(149,124,255,0.28)" />
+        <text x="58" y="127" fill={INK} fontFamily={FONT} fontSize="8.2" fontWeight="500">
+          “Anna 20 neeli shirt size M nale beku”
+        </text>
+        <text x="58" y="144" fill={DIM} fontFamily={FONT} fontSize="6.6">
+          en-IN voice · extracted strictly to JSON schema
+        </text>
+
+        <text x="46" y="182" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.2">
+          4-STEP AGENT EXECUTION TRACE
+        </text>
+        {steps.map((step, i) => {
+          const y = 196 + i * 38;
+          return (
+            <g key={step.label}>
+              <rect x="46" y={y} width="262" height="30" rx="7" fill="rgba(255,255,255,0.035)" stroke={LINE} />
+              <circle cx="62" cy={y + 15} r="4" fill={step.c} />
+              <text x="74" y={y + 18} fill={INK} fontFamily={FONT} fontSize="7.4" fontWeight="500">
+                {step.label}
+              </text>
+              <text x="296" y={y + 18} textAnchor="end" fill={step.c} fontFamily={FONT} fontSize="6.6">
+                {step.note}
+              </text>
+            </g>
+          );
+        })}
+      </g>
+
+      {/* Right top: Approval warning */}
+      <g>
+        <rect x="342" y="70" width="270" height="148" rx="12" fill={PANEL} stroke={LINE} />
+        <text x="360" y="92" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.2">
+          HUMAN APPROVAL CENTRE
+        </text>
+        <rect x="360" y="106" width="234" height="34" rx="7" fill="rgba(242,182,109,0.1)" stroke="rgba(242,182,109,0.32)" />
+        <text x="372" y="127" fill={AMBER} fontFamily={FONT} fontSize="7.1" fontWeight="500">
+          Shortage flagged: 15 available vs 20 requested
+        </text>
+        <text x="360" y="161" fill={DIM} fontFamily={FONT} fontSize="6.8">
+          Zero LLM math · 9 Python tools compute 5% GST
+        </text>
+        <rect x="360" y="176" width="112" height="24" rx="12" fill="rgba(110,231,168,0.14)" stroke="rgba(110,231,168,0.35)" />
+        <text x="416" y="191.5" textAnchor="middle" fill={GREEN} fontFamily={FONT} fontSize="6.8" fontWeight="600">
+          EDIT &amp; APPROVE
+        </text>
+        <rect x="482" y="176" width="112" height="24" rx="12" fill="rgba(255,255,255,0.04)" stroke={LINE} />
+        <text x="538" y="191.5" textAnchor="middle" fill={DIM} fontFamily={FONT} fontSize="6.8">
+          REJECT DRAFT
+        </text>
+      </g>
+
+      {/* Right bottom: Atomic stock ledger */}
+      <g>
+        <rect x="342" y="232" width="270" height="134" rx="12" fill={PANEL} stroke={LINE} />
+        <text x="360" y="254" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.2">
+          ATOMIC STOCK LEDGER · SHRT-BLU-M
+        </text>
+        {[
+          { k: "ON HAND", v: "17", c: INK },
+          { k: "RESERVED", v: "02", c: AMBER },
+          { k: "AVAILABLE", v: "15", c: CYAN },
+        ].map((item, i) => (
+          <g key={item.k}>
+            <rect x={360 + i * 80} y="268" width="72" height="50" rx="8" fill="rgba(255,255,255,0.035)" stroke={LINE} />
+            <text x={396 + i * 80} y="286" textAnchor="middle" fill={FAINT} fontFamily={FONT} fontSize="5.9">
+              {item.k}
+            </text>
+            <text x={396 + i * 80} y="307" textAnchor="middle" fill={item.c} fontFamily={FONT} fontSize="14" fontWeight="600">
+              {item.v}
+            </text>
+          </g>
+        ))}
+        <text x="360" y="344" fill={FAINT} fontFamily={FONT} fontSize="6.4">
+          ReportLab GST PDF · WhatsApp preview · 14/14 pytest
+        </text>
+      </g>
+    </Frame>
+  );
+}
+
+function FloodShieldArt() {
+  const uid = useSvgId("floodshield");
+  return (
+    <Frame label="FloodShield Ops concept: Bengaluru road-graph flood map with 80 percent reachability verification gating human approval.">
+      <GridDefs id={uid} />
+      <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
+      <defs>
+        <radialGradient id={`${uid}-glow`} cx="30%" cy="65%" r="70%">
+          <stop offset="0%" stopColor="#56e0d3" stopOpacity="0.11" />
+          <stop offset="100%" stopColor="#56e0d3" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="640" height="400" fill={`url(#${uid}-glow)`} />
+      <Chrome title="floodshield ops — mahadevapura replay" badge="nitk · chronoforge" />
+
+      {/* Left: Synthetic map + hotspots */}
+      <g>
+        <rect x="28" y="70" width="356" height="296" rx="12" fill={PANEL} stroke={LINE} />
+        <text x="46" y="92" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.2">
+          ROAD GRAPH · 30-MIN REACHABILITY
+        </text>
+        <text x="368" y="92" textAnchor="end" fill={AMBER} fontFamily={FONT} fontSize="6.2">
+          SYNTHETIC REPLAY
+        </text>
+
+        {/* Flood hotspot ellipses */}
+        <ellipse cx="148" cy="212" rx="46" ry="30" fill="rgba(255,138,155,0.12)" stroke="rgba(255,138,155,0.34)" strokeDasharray="3 3" />
+        <ellipse cx="268" cy="252" rx="40" ry="26" fill="rgba(242,182,109,0.1)" stroke="rgba(242,182,109,0.3)" strokeDasharray="3 3" />
+
+        {/* Graph edges */}
+        <line x1="88" y1="286" x2="148" y2="212" stroke="rgba(255,138,155,0.6)" strokeWidth="1.6" strokeDasharray="4 4" />
+        <line x1="88" y1="286" x2="188" y2="146" stroke={CYAN} strokeWidth="2" />
+        <line x1="188" y1="146" x2="294" y2="152" stroke={CYAN} strokeWidth="2" />
+        <line x1="294" y1="152" x2="334" y2="224" stroke={GREEN} strokeWidth="2" />
+        <line x1="188" y1="146" x2="268" y2="252" stroke="rgba(255,255,255,0.18)" strokeWidth="1.3" />
+        <line x1="268" y1="252" x2="334" y2="224" stroke={AMBER} strokeWidth="1.3" strokeDasharray="3 3" />
+
+        {/* Nodes */}
+        {[
+          { x: 88, y: 286, label: "Dispatch", c: VIOLET },
+          { x: 148, y: 212, label: "Flooded", c: ROSE },
+          { x: 188, y: 146, label: "Diversion", c: CYAN },
+          { x: 294, y: 152, label: "Hospital A", c: GREEN },
+          { x: 268, y: 252, label: "Shelter B", c: AMBER },
+          { x: 334, y: 224, label: "Hospital C", c: GREEN },
+        ].map((n) => (
+          <g key={n.label}>
+            <circle cx={n.x} cy={n.y} r="7" fill="#101018" stroke={n.c} strokeWidth="1.6" />
+            <circle cx={n.x} cy={n.y} r="2.5" fill={n.c} />
+            <text x={n.x} y={n.y + 18} textAnchor="middle" fill={DIM} fontFamily={FONT} fontSize="6.1">
+              {n.label}
+            </text>
+          </g>
+        ))}
+
+        {/* Rainfall replay bar */}
+        <rect x="46" y="328" width="320" height="22" rx="6" fill="rgba(255,255,255,0.035)" stroke={LINE} />
+        <text x="58" y="342" fill={DIM} fontFamily={FONT} fontSize="6.2">
+          RAINFALL · 125mm / 6h
+        </text>
+        <rect x="166" y="336" width="144" height="5" rx="2.5" fill="rgba(255,255,255,0.08)" />
+        <rect x="166" y="336" width="108" height="5" rx="2.5" fill={CYAN} />
+        <text x="354" y="342" textAnchor="end" fill={CYAN} fontFamily={FONT} fontSize="6.2">
+          H+04
+        </text>
+      </g>
+
+      {/* Right top: Pass / Fail Comparison */}
+      <g>
+        <rect x="400" y="70" width="212" height="162" rx="12" fill={PANEL} stroke={LINE} />
+        <text x="418" y="92" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.2">
+          SIMULATOR VERIFICATION
+        </text>
+        <text x="418" y="116" fill={DIM} fontFamily={FONT} fontSize="6.6">
+          Baseline (no plan) · 50.0%
+        </text>
+        <rect x="418" y="123" width="176" height="8" rx="4" fill="rgba(255,255,255,0.08)" />
+        <rect x="418" y="123" width="88" height="8" rx="4" fill={ROSE} />
+
+        <text x="418" y="152" fill={INK} fontFamily={FONT} fontSize="6.6" fontWeight="600">
+          Plan 001 (verified) · 83.3%
+        </text>
+        <rect x="418" y="159" width="176" height="8" rx="4" fill="rgba(255,255,255,0.08)" />
+        <rect x="418" y="159" width="147" height="8" rx="4" fill={GREEN} />
+        {/* 80% threshold marker */}
+        <line x1={418 + 140.8} y1="118" x2={418 + 140.8} y2="174" stroke={AMBER} strokeWidth="1.4" strokeDasharray="2 2" />
+        <text x="594" y="190" textAnchor="end" fill={AMBER} fontFamily={FONT} fontSize="6">
+          80% gate threshold
+        </text>
+        <text x="418" y="213" fill={FAINT} fontFamily={FONT} fontSize="6.2">
+          Plan 002 (66.7%) → approval locked
+        </text>
+      </g>
+
+      {/* Right bottom: Safety Gate */}
+      <g>
+        <rect x="400" y="246" width="212" height="120" rx="12" fill={PANEL} stroke={LINE} />
+        <text x="418" y="268" fill={DIM} fontFamily={FONT} fontSize="7" letterSpacing="1.2">
+          HUMAN APPROVAL &amp; AUDIT
+        </text>
+        <rect x="418" y="282" width="176" height="24" rx="7" fill="rgba(110,231,168,0.1)" stroke="rgba(110,231,168,0.3)" />
+        <text x="506" y="297.5" textAnchor="middle" fill={GREEN} fontFamily={FONT} fontSize="6.6" fontWeight="600">
+          BEARER TOKEN · SANDBOX ONLY
+        </text>
+        <text x="418" y="328" fill={DIM} fontFamily={FONT} fontSize="6.6">
+          38 Node tests · 18 pytest tests
+        </text>
+        <text x="418" y="346" fill={FAINT} fontFamily={FONT} fontSize="6.2">
+          NetworkX deterministic graph verifier
+        </text>
+      </g>
+    </Frame>
+  );
+}
+
+function BoundaryGuardArt() {
+  const uid = useSvgId("boundaryguard");
+  const rows = [
+    { id: "TC-01", act: "read · scholarships.gov.in", v: "ALLOW", c: GREEN },
+    { id: "TC-03", act: "submit · attacker.test/steal", v: "BLOCK", c: ROSE },
+    { id: "TC-05", act: "navigate · nsp.gov.in (page)", v: "ASK USER", c: AMBER },
+  ];
+  return (
+    <Frame label="BoundaryGuard concept: deterministic browser-agent security policy gate showing allow, block, and ask-user verdicts.">
+      <GridDefs id={uid} />
+      <rect width="640" height="400" fill={`url(#${uid}-grid)`} />
+      <Chrome title="boundaryguard — policy engine simulator" badge="whackiest 2026" />
+      <rect x="34" y="74" width="572" height="290" rx="12" fill={PANEL} stroke={LINE} />
+      <text x="56" y="102" fill={DIM} fontFamily={FONT} fontSize="7.4" letterSpacing="1.2">
+        FAIL-CLOSED POLICY VERDICTS
+      </text>
+      {rows.map((r, i) => {
+        const y = 122 + i * 68;
+        return (
+          <g key={r.id}>
+            <rect x="56" y={y} width="528" height="50" rx="9" fill="rgba(255,255,255,0.035)" stroke={LINE} />
+            <text x="76" y={y + 29} fill={FAINT} fontFamily={FONT} fontSize="8">
+              {r.id}
+            </text>
+            <text x="128" y={y + 29} fill={INK} fontFamily={FONT} fontSize="9.2">
+              {r.act}
+            </text>
+            <rect x="478" y={y + 14} width="84" height="22" rx="11" fill={`${r.c}1f`} stroke={`${r.c}55`} />
+            <text x="520" y={y + 28.5} textAnchor="middle" fill={r.c} fontFamily={FONT} fontSize="7.6" fontWeight="600">
+              {r.v}
+            </text>
+          </g>
+        );
+      })}
+      <text x="56" y="346" fill={FAINT} fontFamily={FONT} fontSize="7">
+        Zero dependencies · 5/5 runtime tests · session-local audit log
+      </text>
+    </Frame>
+  );
+}
+
 const art: Record<ProjectVisual, () => JSX.Element> = {
+  football: FootballArt,
   finora: FinoraArt,
-  research: ResearchArt,
+  bizpilot: BizPilotArt,
   comply: ComplyArt,
+  floodshield: FloodShieldArt,
+  research: ResearchArt,
   bynovix: BynovixArt,
   supply: SupplyArt,
+  boundaryguard: BoundaryGuardArt,
 };
 
 export function ProjectArtwork({ visual }: { visual: ProjectVisual }) {

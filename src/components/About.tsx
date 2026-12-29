@@ -60,7 +60,7 @@ export function About() {
                   size={13}
                   className="text-faint transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
-                <span className="sr-only">(opens GitHub in a new tab)</span>
+                <span className="sr-only"> (opens GitHub in a new tab)</span>
               </a>
               <a
                 href={profile.linkedin}
@@ -75,7 +75,7 @@ export function About() {
                   size={13}
                   className="text-faint transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
-                <span className="sr-only">(opens LinkedIn in a new tab)</span>
+                <span className="sr-only"> (opens LinkedIn in a new tab)</span>
               </a>
               <a
                 href={`mailto:${profile.email}`}

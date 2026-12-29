@@ -71,7 +71,13 @@ export function Contact() {
   const update = (field: FieldName, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
     if (errors[field]) {
-      setErrors((current) => ({ ...current, [field]: undefined }));
+      setErrors((current) => {
+        const next = { ...current, [field]: undefined };
+        if (status === "invalid" && Object.values(next).every((entry) => !entry)) {
+          setStatus("idle");
+        }
+        return next;
+      });
     }
   };
 
@@ -108,7 +114,7 @@ export function Contact() {
     },
     {
       label: "LinkedIn",
-      value: "mohammednisaruddin",
+      value: "mohammed-nisaruddin",
       href: profile.linkedin,
       Icon: Linkedin,
       external: true,
@@ -163,7 +169,7 @@ export function Contact() {
                           size={12}
                           className="shrink-0 text-faint transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                         />
-                        {external ? <span className="sr-only">(opens in a new tab)</span> : null}
+                        {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
                       </span>
                     </a>
                     {label === "Email" ? (
@@ -282,6 +288,15 @@ export function Contact() {
                     email handoff
                   </span>
                 </div>
+
+                {status === "invalid" ? (
+                  <p
+                    role="alert"
+                    className="mt-4 rounded-lg border border-[#f0616d]/35 bg-[#f0616d]/10 px-3.5 py-2.5 text-[0.76rem] leading-relaxed text-[#f0616d]"
+                  >
+                    Please check the highlighted fields before preparing your email draft.
+                  </p>
+                ) : null}
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <div>

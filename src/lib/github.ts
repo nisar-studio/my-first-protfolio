@@ -24,9 +24,82 @@ type GitHubApiRepo = {
 
 const ENDPOINT =
   "https://api.github.com/users/nisar-studio/repos?per_page=100&sort=updated";
+const CACHE_KEY = "mn-github-repos-cache-v1";
+const CACHE_TTL_MS = 10 * 60 * 1000;
 
-/** Verified repositories, used when the public API is rate limited or offline. */
+/** Verified public repositories (checked Dec 2026), used when the API is rate limited or offline. */
 export const fallbackRepos: Repo[] = [
+  {
+    name: "nisar-studio",
+    description: null,
+    htmlUrl: "https://github.com/nisar-studio/nisar-studio",
+    language: null,
+    homepage: null,
+    stars: 1,
+    updatedAt: "2026-12-27T14:59:34Z",
+    fork: false,
+  },
+  {
+    name: "Complyflow",
+    description: "Autonomous AI compliance agent built with Google ADK, Gemini and FastAPI.",
+    htmlUrl: "https://github.com/nisar-studio/Complyflow",
+    language: "Python",
+    homepage: null,
+    stars: 1,
+    updatedAt: "2026-12-27T14:53:12Z",
+    fork: false,
+  },
+  {
+    name: "Football-vision",
+    description: null,
+    htmlUrl: "https://github.com/nisar-studio/Football-vision",
+    language: "TypeScript",
+    homepage: null,
+    stars: 0,
+    updatedAt: "2026-12-26T13:17:16Z",
+    fork: false,
+  },
+  {
+    name: "BizPilot-AI",
+    description: null,
+    htmlUrl: "https://github.com/nisar-studio/BizPilot-AI",
+    language: "JavaScript",
+    homepage: "https://biz-pilot-ai-gilt.vercel.app",
+    stars: 0,
+    updatedAt: "2026-12-06T10:53:05Z",
+    fork: false,
+  },
+  {
+    name: "BoundaryGuard",
+    description: null,
+    htmlUrl: "https://github.com/nisar-studio/BoundaryGuard",
+    language: "HTML",
+    homepage: null,
+    stars: 0,
+    updatedAt: "2026-11-24T18:31:44Z",
+    fork: false,
+  },
+  {
+    name: "FloodShield-Ops",
+    description:
+      "Autonomous pre-flood operations agent for climate-resilient cities | ChronoForge 2026 | Team Nexora",
+    htmlUrl: "https://github.com/nisar-studio/FloodShield-Ops",
+    language: "JavaScript",
+    homepage: null,
+    stars: 0,
+    updatedAt: "2026-10-25T04:27:15Z",
+    fork: false,
+  },
+  {
+    name: "my-first-protfolio",
+    description: null,
+    htmlUrl: "https://github.com/nisar-studio/my-first-protfolio",
+    language: "TypeScript",
+    homepage: "https://my-first-protfolio-rho.vercel.app",
+    stars: 0,
+    updatedAt: "2026-10-23T06:06:08Z",
+    fork: false,
+  },
   {
     name: "Finora-AI",
     description: "Personal AI financial coach with deterministic metrics and grounded Gemini answers.",
@@ -48,6 +121,18 @@ export const fallbackRepos: Repo[] = [
     fork: false,
   },
   {
+    name: "Autonomous-Retail-Supply-Chain-Agent-Team_Codex",
+    description: "Closed-loop multi-agent supply chain recovery system built for a hackathon.",
+    htmlUrl:
+      "https://github.com/nisar-studio/Autonomous-Retail-Supply-Chain-Agent-Team_Codex",
+    language: "Python",
+    homepage:
+      "https://autonomous-retail-supply-chain-agent-teamcodex-ma7rk9npmp46ays.streamlit.app/",
+    stars: 1,
+    updatedAt: "2026-09-13T13:08:20Z",
+    fork: false,
+  },
+  {
     name: "ResearchAI",
     description: "Turn any PDF into an AI study workspace with RAG chat, flashcards, quizzes and mind maps.",
     htmlUrl: "https://github.com/nisar-studio/ResearchAI",
@@ -57,28 +142,34 @@ export const fallbackRepos: Repo[] = [
     updatedAt: "2026-08-05T15:20:51Z",
     fork: false,
   },
-  {
-    name: "Complyflow",
-    description: "Autonomous AI compliance agent built with Google ADK, Gemini and FastAPI.",
-    htmlUrl: "https://github.com/nisar-studio/Complyflow",
-    language: "Python",
-    homepage: null,
-    stars: 1,
-    updatedAt: "2026-09-07T12:59:02Z",
-    fork: false,
-  },
-  {
-    name: "Autonomous-Retail-Supply-Chain-Agent-Team_Codex",
-    description: "Closed-loop multi-agent supply chain recovery system built for a hackathon.",
-    htmlUrl:
-      "https://github.com/nisar-studio/Autonomous-Retail-Supply-Chain-Agent-Team_Codex",
-    language: "Python",
-    homepage: null,
-    stars: 1,
-    updatedAt: "2026-09-13T13:08:20Z",
-    fork: false,
-  },
 ];
+
+type CachePayload = {
+  savedAt: number;
+  repos: Repo[];
+};
+
+function readCache(): Repo[] | null {
+  try {
+    const raw = window.sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachePayload;
+    if (!Array.isArray(parsed.repos) || typeof parsed.savedAt !== "number") return null;
+    if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null;
+    return parsed.repos.length > 0 ? parsed.repos : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(repos: Repo[]) {
+  try {
+    const payload: CachePayload = { savedAt: Date.now(), repos };
+    window.sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Session storage can be blocked in strict privacy contexts.
+  }
+}
 
 type State = {
   repos: Repo[];
@@ -86,9 +177,18 @@ type State = {
 };
 
 export function useGitHubRepos(): State {
-  const [state, setState] = useState<State>({ repos: [], status: "loading" });
+  const [state, setState] = useState<State>(() => {
+    const cached = typeof window !== "undefined" ? readCache() : null;
+    return cached ? { repos: cached, status: "ready" } : { repos: [], status: "loading" };
+  });
 
   useEffect(() => {
+    const cached = readCache();
+    if (cached) {
+      setState({ repos: cached, status: "ready" });
+      return;
+    }
+
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 9000);
     let cancelled = false;
@@ -115,7 +215,9 @@ export function useGitHubRepos(): State {
             updatedAt: repo.pushed_at,
             fork: repo.fork,
           }));
-        setState({ repos: repos.length > 0 ? repos : fallbackRepos, status: "ready" });
+        const nextRepos = repos.length > 0 ? repos : fallbackRepos;
+        if (repos.length > 0) writeCache(repos);
+        setState({ repos: nextRepos, status: "ready" });
       })
       .catch(() => {
         if (cancelled) return;

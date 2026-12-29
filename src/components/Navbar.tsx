@@ -9,7 +9,9 @@ const links = [
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
-  { id: "credentials", label: "Certifications" },
+  { id: "focus", label: "Focus" },
+  { id: "credentials", label: "Background" },
+  { id: "github", label: "GitHub" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -99,8 +101,8 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
               <a
                 key={link.id}
                 href={`#${link.id}`}
-                aria-current={isActive ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 text-[0.8rem] font-medium transition-colors duration-200 ${
+                aria-current={isActive ? "location" : undefined}
+                className={`rounded-full px-2.5 py-1.5 text-[0.78rem] font-medium transition-colors duration-200 ${
                   isActive ? "bg-violet-soft text-ink" : "text-muted hover:text-ink"
                 }`}
               >
@@ -143,7 +145,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
                   <a
                     href={`#${link.id}`}
                     onClick={() => setMenuOpen(false)}
-                    aria-current={active === link.id ? "page" : undefined}
+                    aria-current={active === link.id ? "location" : undefined}
                     className={`flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
                       active === link.id
                         ? "bg-violet-soft text-ink"

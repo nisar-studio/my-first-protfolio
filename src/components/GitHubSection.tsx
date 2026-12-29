@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ArrowUpRight, Github, Star } from "lucide-react";
 import { profile } from "../data/profile";
 import { formatRelativeDate, useGitHubRepos } from "../lib/github";
@@ -31,7 +31,8 @@ function RepoSkeleton() {
 
 export function GitHubSection() {
   const { repos, status } = useGitHubRepos();
-  const visible = repos.slice(0, 6);
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? repos : repos.slice(0, 6);
 
   const languages = useMemo(() => {
     const counts = new Map<string, number>();
@@ -76,7 +77,7 @@ export function GitHubSection() {
                   >
                     @{profile.githubHandle}
                     <ArrowUpRight aria-hidden="true" size={11} />
-                    <span className="sr-only">(opens GitHub in a new tab)</span>
+                    <span className="sr-only"> (opens GitHub in a new tab)</span>
                   </a>
                 </div>
               </div>
@@ -145,7 +146,7 @@ export function GitHubSection() {
             <a href={profile.github} target="_blank" rel="noreferrer noopener" className="btn btn-ghost w-full">
               <Github aria-hidden="true" size={15} />
               View GitHub profile
-              <span className="sr-only">(opens in a new tab)</span>
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
         </Reveal>
@@ -159,7 +160,7 @@ export function GitHubSection() {
               <span className="inline-flex items-center gap-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    status === "error" ? "bg-amber-400" : status === "loading" ? "bg-muted" : "bg-cyan"
+                    status === "error" ? "bg-warn" : status === "loading" ? "bg-muted" : "bg-cyan"
                   }`}
                   aria-hidden="true"
                 />
@@ -222,13 +223,25 @@ export function GitHubSection() {
             ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4">
-              {status === "error" ? (
-                <p className="text-[0.72rem] text-warn">
-                  Live GitHub data couldn&apos;t be loaded — showing verified repositories.
-                </p>
-              ) : (
-                <p className="text-[0.72rem] text-faint">Public data from the GitHub REST API.</p>
-              )}
+              <div className="flex flex-wrap items-center gap-3">
+                {status === "error" ? (
+                  <p className="text-[0.72rem] text-warn">
+                    Live GitHub data couldn&apos;t be loaded — showing verified repositories.
+                  </p>
+                ) : (
+                  <p className="text-[0.72rem] text-faint">Public data from the GitHub REST API.</p>
+                )}
+                {status !== "loading" && repos.length > 6 ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowAll((current) => !current)}
+                    aria-expanded={showAll}
+                    className="text-[0.72rem] font-medium text-violet transition-opacity hover:opacity-80"
+                  >
+                    {showAll ? "Show fewer" : `Show all (${repos.length})`}
+                  </button>
+                ) : null}
+              </div>
               <a
                 href={profile.github}
                 target="_blank"
@@ -241,7 +254,7 @@ export function GitHubSection() {
                   size={12}
                   className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
-                <span className="sr-only">(opens GitHub in a new tab)</span>
+                <span className="sr-only"> (opens GitHub in a new tab)</span>
               </a>
             </div>
           </div>

@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Sitemap is not published because no custom domain has been configured yet.
-# Add a `Sitemap: https://your-domain/sitemap.xml` line once the site has one.
+# No sitemap.xml is published yet. Add a `Sitemap:` line once one is generated.
