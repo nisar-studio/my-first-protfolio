@@ -8,24 +8,12 @@ import {
   type Project,
 } from "../data/projects";
 import { profile } from "../data/profile";
-import { ProjectArtwork } from "./ProjectArt";
+import { ProjectShowcase } from "./ProjectArt";
 import { ProjectModal } from "./ProjectModal";
 import { Section } from "./Section";
 
 const FILTER_OPTIONS = ["All", "AI Agents", "Generative AI", "Full-stack", "3D & WebGL", "Data & Analytics"] as const;
 type Filter = (typeof FILTER_OPTIONS)[number];
-
-const artworkBg: Record<Project["visual"], string> = {
-  football: "bg-[#071612]",
-  finora: "bg-[#0b0918]",
-  bizpilot: "bg-[#140d0a]",
-  comply: "bg-[#071414]",
-  floodshield: "bg-[#07101c]",
-  research: "bg-[#13091b]",
-  bynovix: "bg-[#081316]",
-  supply: "bg-[#140f0a]",
-  boundaryguard: "bg-[#120b10]",
-};
 
 function ProjectTags({ project }: { project: Project }) {
   return (
@@ -106,51 +94,55 @@ function ProjectCard({
       data-tilt-max="3.6"
       className="panel spotlight-card tilt-card project-card card-enter group flex h-full flex-col overflow-hidden"
     >
-        <button
-          type="button"
-          onClick={() => onOpen(project)}
-          aria-label={`Open ${project.name} case study`}
-          className={`art-shimmer relative block aspect-[16/10] w-full overflow-hidden border-b border-line text-left ${artworkBg[project.visual]}`}
-        >
-          <div className="absolute inset-0 transition-transform duration-[850ms] ease-out group-hover:scale-[1.035]">
-            <ProjectArtwork visual={project.visual} />
+      <button
+        type="button"
+        onClick={() => onOpen(project)}
+        aria-label={`Open ${project.name} case study`}
+        className="relative block aspect-[16/11] w-full overflow-hidden border-b border-line text-left"
+      >
+        <ProjectShowcase visual={project.visual} liveUrl={project.live} />
+      </button>
+      <div className="flex flex-1 flex-col justify-between gap-5 p-5 sm:p-6">
+        <div>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <ProjectTags project={project} />
+            </div>
+            <span
+              aria-hidden="true"
+              className="hidden shrink-0 font-mono text-[0.62rem] tracking-[0.12em] text-faint/70 sm:inline"
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
           </div>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent"
-          />
-        </button>
-        <div className="flex flex-1 flex-col justify-between gap-5 p-5 sm:p-6">
-          <div>
-            <ProjectTags project={project} />
-            <h3 className="mt-3.5 text-[1.16rem] font-medium tracking-[-0.025em] text-ink">
-              <button
-                type="button"
-                onClick={() => onOpen(project)}
-                className="text-left transition-colors hover:text-violet"
-              >
-                {project.name}
-              </button>
-            </h3>
-            <p className="mt-0.5 text-[0.79rem] text-muted">{project.subtitle}</p>
-            {project.metrics ? (
-              <p className="mt-2 font-mono text-[0.62rem] uppercase tracking-[0.09em] text-cyan">
-                {project.metrics}
-              </p>
-            ) : null}
-            <p className="mt-3 line-clamp-3 text-[0.84rem] leading-relaxed text-muted">{project.summary}</p>
-            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={`${project.name} technologies`}>
-              {project.stack.slice(0, 4).map((tech) => (
-                <li key={tech} className="tag">
-                  {tech}
-                </li>
-              ))}
-              {project.stack.length > 4 ? <li className="tag">+{project.stack.length - 4}</li> : null}
-            </ul>
-          </div>
-          <CardActions project={project} onOpen={() => onOpen(project)} />
+          <h3 className="mt-3.5 text-[1.18rem] font-medium tracking-[-0.025em] text-ink">
+            <button
+              type="button"
+              onClick={() => onOpen(project)}
+              className="text-left transition-colors hover:text-violet"
+            >
+              {project.name}
+            </button>
+          </h3>
+          <p className="mt-0.5 text-[0.79rem] text-muted">{project.subtitle}</p>
+          {project.metrics ? (
+            <p className="mt-2 font-mono text-[0.62rem] uppercase tracking-[0.09em] text-cyan">
+              {project.metrics}
+            </p>
+          ) : null}
+          <p className="mt-3 line-clamp-3 text-[0.84rem] leading-relaxed text-muted">{project.summary}</p>
+          <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={`${project.name} technologies`}>
+            {project.stack.slice(0, 4).map((tech) => (
+              <li key={tech} className="tag">
+                {tech}
+              </li>
+            ))}
+            {project.stack.length > 4 ? <li className="tag">+{project.stack.length - 4}</li> : null}
+          </ul>
         </div>
-      </article>
+        <CardActions project={project} onOpen={() => onOpen(project)} />
+      </div>
+    </article>
   );
 }
 
@@ -194,7 +186,7 @@ export function Projects() {
             Flagship <span className="text-gradient-flow font-serif italic font-normal">systems</span> &amp; builds
           </>
         }
-        description={`Curated from 11 public repositories — ${selectedProjects.length + 1} primary case studies plus ${additionalProjects.length} hackathon builds. ${liveCount} are deployed live, and every modal includes a system architecture diagram.`}
+        description={`Curated from 11 public repositories — ${selectedProjects.length + 1} primary case studies plus ${additionalProjects.length} hackathon builds. ${liveCount} are deployed live, with real screenshots of every built app and a system architecture diagram inside each modal.`}
         aside={
           <a
             href={profile.github}
@@ -209,56 +201,56 @@ export function Projects() {
           </a>
         }
       >
-        {/* Interactive Category Filter Bar */}
-        <div
-          role="tablist"
-          aria-label="Filter projects by category"
-          className="no-scrollbar mb-8 flex gap-2 overflow-x-auto pb-1"
-        >
-          {FILTER_OPTIONS.filter((opt) => counts[opt] > 0).map((opt) => {
-            const active = filter === opt;
-            return (
-              <button
-                key={opt}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setFilter(opt)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[0.78rem] font-medium transition-all duration-200 ${
-                  active
-                    ? "border-violet/50 bg-violet-soft text-ink shadow-[0_10px_28px_-14px_rgba(155,130,255,0.65)]"
-                    : "border-line bg-panel text-muted hover:border-line-strong hover:text-ink"
-                }`}
-              >
-                {opt}
-                <span
-                  className={`tabular font-mono text-[0.62rem] ${
-                    active ? "text-violet" : "text-faint"
+        {/* Floating Glass Category Filter Dock */}
+        <div className="mb-9 flex">
+          <div
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line-strong bg-bg-soft/75 p-1.5 shadow-[inset_0_1px_0_var(--specular),0_14px_34px_-22px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+          >
+            {FILTER_OPTIONS.filter((opt) => counts[opt] > 0).map((opt) => {
+              const active = filter === opt;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFilter(opt)}
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-1.5 text-[0.78rem] font-medium transition-all duration-250 ${
+                    active
+                      ? "bg-gradient-to-r from-violet/25 to-cyan/15 text-ink shadow-[inset_0_0_0_1px_rgba(155,130,255,0.48),0_8px_22px_-12px_rgba(155,130,255,0.75)]"
+                      : "text-muted hover:bg-panel-strong/60 hover:text-ink"
                   }`}
                 >
-                  {counts[opt]}
-                </span>
-              </button>
-            );
-          })}
+                  {opt}
+                  <span
+                    className={`tabular font-mono text-[0.62rem] ${
+                      active ? "text-cyan" : "text-faint"
+                    }`}
+                  >
+                    {counts[opt]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-6">
           {filter === "All" ? (
             <article
-              data-tilt-max="2.2"
-              className="panel beam-card spotlight-card tilt-card project-card card-enter group grid overflow-hidden border-violet/25 lg:grid-cols-[1.12fr_0.88fr]"
+              data-tilt-max="1.8"
+              className="panel beam-card spotlight-card tilt-card project-card card-enter group grid overflow-hidden border-violet/30 lg:grid-cols-[1.16fr_0.84fr]"
             >
-                <button
-                  type="button"
-                  onClick={() => setActiveProject(featured)}
-                  aria-label={`Open ${featured.name} case study`}
-                  className={`art-shimmer relative block aspect-[16/10] w-full overflow-hidden border-b border-line text-left lg:aspect-auto lg:min-h-[26rem] lg:border-b-0 lg:border-r ${artworkBg[featured.visual]}`}
-                >
-                  <div className="absolute inset-0 transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]">
-                    <ProjectArtwork visual={featured.visual} />
-                  </div>
-                </button>
+              <button
+                type="button"
+                onClick={() => setActiveProject(featured)}
+                aria-label={`Open ${featured.name} case study`}
+                className="relative block min-h-[20rem] w-full overflow-hidden border-b border-line text-left lg:min-h-[28rem] lg:border-b-0 lg:border-r"
+              >
+                <ProjectShowcase visual={featured.visual} liveUrl={featured.live} priority featured />
+              </button>
                 <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:p-9">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -323,38 +315,48 @@ export function Projects() {
                     <article
                       key={project.id}
                       data-tilt-max="3"
-                      className="panel spotlight-card tilt-card flex h-full flex-col justify-between gap-4 p-6"
+                      className="panel beam-card beam-card--warm spotlight-card tilt-card project-card group flex h-full flex-col overflow-hidden border-warn/20"
                     >
-                      <div>
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <Trophy aria-hidden="true" size={15} className="shrink-0 text-warn" />
-                            <h3 className="text-[1rem] font-medium tracking-[-0.015em] text-ink">
-                              <button
-                                type="button"
-                                onClick={() => setActiveProject(project)}
-                                className="text-left transition-colors hover:text-violet"
-                              >
-                                {project.name}
-                              </button>
-                            </h3>
+                      <button
+                        type="button"
+                        onClick={() => setActiveProject(project)}
+                        aria-label={`Open ${project.name} case study`}
+                        className="relative block aspect-[16/11] w-full overflow-hidden border-b border-line text-left"
+                      >
+                        <ProjectShowcase visual={project.visual} liveUrl={project.live} />
+                      </button>
+                      <div className="flex flex-1 flex-col justify-between gap-4 p-6">
+                        <div>
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <Trophy aria-hidden="true" size={15} className="shrink-0 text-warn" />
+                              <h3 className="text-[1rem] font-medium tracking-[-0.015em] text-ink">
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveProject(project)}
+                                  className="text-left transition-colors hover:text-violet"
+                                >
+                                  {project.name}
+                                </button>
+                              </h3>
+                            </div>
+                            {project.live ? (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-green/35 bg-green/10 px-2 py-0.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-green">
+                                <span className="h-1.5 w-1.5 rounded-full bg-green" />
+                                Live
+                              </span>
+                            ) : null}
                           </div>
-                          {project.live ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-green/35 bg-green/10 px-2 py-0.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-green">
-                              <span className="h-1.5 w-1.5 rounded-full bg-green" />
-                              Live
-                            </span>
+                          <p className="mt-1 text-[0.76rem] text-muted">{project.subtitle}</p>
+                          {project.metrics ? (
+                            <p className="mt-1.5 font-mono text-[0.62rem] uppercase tracking-[0.09em] text-warn">
+                              {project.metrics}
+                            </p>
                           ) : null}
+                          <p className="mt-3 text-[0.83rem] leading-relaxed text-muted">{project.summary}</p>
                         </div>
-                        <p className="mt-1 text-[0.76rem] text-muted">{project.subtitle}</p>
-                        {project.metrics ? (
-                          <p className="mt-1.5 font-mono text-[0.62rem] uppercase tracking-[0.09em] text-warn">
-                            {project.metrics}
-                          </p>
-                        ) : null}
-                        <p className="mt-3 text-[0.83rem] leading-relaxed text-muted">{project.summary}</p>
+                        <CardActions project={project} onOpen={() => setActiveProject(project)} />
                       </div>
-                      <CardActions project={project} onOpen={() => setActiveProject(project)} />
                     </article>
                   ))}
                 </div>

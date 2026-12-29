@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, ExternalLink, Github, X } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Github, Maximize2, X } from "lucide-react";
 import type { Project } from "../data/projects";
 import { useBodyScrollLock, useRootInert } from "../lib/hooks";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
-import { ProjectArtwork } from "./ProjectArt";
+import { ProjectArtwork, ProjectShowcase, projectArtworkBg } from "./ProjectArt";
 
 type ProjectModalProps = {
   project: Project;
@@ -12,6 +12,9 @@ type ProjectModalProps = {
 };
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
+  const [zoomed, setZoomed] = useState(false);
+  const zoomedRef = useRef(false);
+  zoomedRef.current = zoomed;
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
@@ -27,6 +30,10 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
+        if (zoomedRef.current) {
+          setZoomed(false);
+          return;
+        }
         onCloseRef.current();
         return;
       }
@@ -69,19 +76,61 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         className="modal-panel-in relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-2xl border border-line-strong bg-bg shadow-[0_-20px_80px_rgba(0,0,0,0.55)] sm:rounded-2xl"
       >
         <div className="relative">
-          <div className="aspect-[16/10] w-full overflow-hidden border-b border-line bg-[#0a0a12] sm:aspect-[16/7]">
-            <ProjectArtwork visual={project.visual} />
+          <div className="border-b border-line">
+            <ProjectShowcase
+              visual={project.visual}
+              liveUrl={project.live}
+              priority
+              interactiveUrl
+            />
           </div>
+          <button
+            type="button"
+            onClick={() => setZoomed(true)}
+            aria-label={`Expand ${project.name} screenshot`}
+            className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-3 py-1.5 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-white/90 shadow-lg backdrop-blur transition-colors hover:bg-black/85 hover:text-white"
+          >
+            <Maximize2 aria-hidden="true" size={12} />
+            Expand
+          </button>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white/85 shadow-lg backdrop-blur transition-colors hover:bg-black/75 hover:text-white"
+            className="absolute right-4 top-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white/90 shadow-lg backdrop-blur transition-colors hover:bg-black/80 hover:text-white"
           >
             <X aria-hidden="true" size={16} />
           </button>
         </div>
+
+        {zoomed
+          ? createPortal(
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${project.name} full-screen screenshot`}
+                className="modal-backdrop-in fixed inset-0 z-[100] flex items-center justify-center bg-black/92 p-4 backdrop-blur-md sm:p-8"
+                onClick={() => setZoomed(false)}
+              >
+                <div
+                  className={`relative max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-2xl border border-white/15 shadow-2xl ${projectArtworkBg[project.visual]}`}
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <ProjectArtwork visual={project.visual} priority fit="contain" />
+                  <button
+                    type="button"
+                    onClick={() => setZoomed(false)}
+                    aria-label="Close full-screen screenshot"
+                    className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white backdrop-blur transition-colors hover:bg-black"
+                  >
+                    <X aria-hidden="true" size={18} />
+                  </button>
+                </div>
+              </div>,
+              document.body,
+            )
+          : null}
 
         <div className="border-b border-line px-5 pb-6 pt-5 sm:px-8 sm:pt-6">
           <div className="flex flex-wrap items-center gap-1.5">
