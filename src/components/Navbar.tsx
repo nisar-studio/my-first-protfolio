@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, Search, X } from "lucide-react";
 import { profile } from "../data/profile";
 import { useActiveSection, useScrolled, type Theme } from "../lib/hooks";
 import { ThemeToggle } from "./ThemeToggle";
@@ -20,9 +20,10 @@ const sectionIds = links.map((link) => link.id);
 type NavbarProps = {
   theme: Theme;
   onToggleTheme: () => void;
+  onOpenPalette: () => void;
 };
 
-export function Navbar({ theme, onToggleTheme }: NavbarProps) {
+export function Navbar({ theme, onToggleTheme, onOpenPalette }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const active = useActiveSection(sectionIds);
   const scrolled = useScrolled();
@@ -121,6 +122,19 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenPalette}
+              aria-label="Open command palette (Ctrl+K)"
+              title="Search & quick commands (Ctrl+K)"
+              className="hidden h-9 items-center gap-1.5 rounded-full border border-line bg-panel px-2.5 font-mono text-[0.62rem] text-muted transition-colors hover:border-violet/45 hover:text-ink sm:inline-flex"
+            >
+              <Search aria-hidden="true" size={12} />
+              <span className="hidden xl:inline">Search</span>
+              <kbd className="rounded border border-line bg-panel-strong px-1 py-0.5 text-[0.55rem] text-faint">
+                ⌘K
+              </kbd>
+            </button>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} className="h-9 w-9" />
             <a href="#contact" className="btn btn-primary hidden !px-4 !py-2 !text-[0.78rem] sm:inline-flex">
               Let&apos;s Connect

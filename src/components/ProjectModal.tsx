@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, ExternalLink, Github, X } from "lucide-react";
 import type { Project } from "../data/projects";
-import { useBodyScrollLock } from "../lib/hooks";
+import { useBodyScrollLock, useRootInert } from "../lib/hooks";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { ProjectArtwork } from "./ProjectArt";
 
@@ -18,13 +18,11 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
   onCloseRef.current = onClose;
 
   useBodyScrollLock(true);
+  useRootInert(true);
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    const rootEl = document.getElementById("root");
-    const previousInert = rootEl?.inert ?? false;
-    if (rootEl) rootEl.inert = true;
-    closeRef.current?.focus();
+    const focusFrame = requestAnimationFrame(() => closeRef.current?.focus());
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -50,8 +48,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
     document.addEventListener("keydown", onKeyDown);
     return () => {
+      cancelAnimationFrame(focusFrame);
       document.removeEventListener("keydown", onKeyDown);
-      if (rootEl) rootEl.inert = previousInert;
       previouslyFocused?.focus?.();
     };
   }, []);

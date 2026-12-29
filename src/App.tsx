@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { About } from "./components/About";
+import { ClickRipple } from "./components/ClickRipple";
+import { CommandPalette } from "./components/CommandPalette";
 import { Contact } from "./components/Contact";
 import { Credentials } from "./components/Credentials";
 import { CursorAura } from "./components/CursorAura";
@@ -11,8 +13,11 @@ import { IntroScreen } from "./components/IntroScreen";
 import { Navbar } from "./components/Navbar";
 import { NeuralCanvas } from "./components/NeuralCanvas";
 import { NotFound } from "./components/NotFound";
+import { ProjectModal } from "./components/ProjectModal";
 import { Projects } from "./components/Projects";
+import { ScrollRail } from "./components/ScrollRail";
 import { Skills } from "./components/Skills";
+import type { Project } from "./data/projects";
 import { useBodyScrollLock, useCardSpotlight, useRevealOnScroll, useTheme } from "./lib/hooks";
 
 const basePath = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
@@ -46,6 +51,8 @@ function shouldPlayIntro() {
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const [introPlaying, setIntroPlaying] = useState(() => isKnownPath && shouldPlayIntro());
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [quickProject, setQuickProject] = useState<Project | null>(null);
 
   useRevealOnScroll();
   useCardSpotlight();
@@ -57,10 +64,25 @@ export default function App() {
 
   useEffect(() => {
     if (!introPlaying) return;
-    // Always open the film from the top, even after a reload mid-page.
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
   }, [introPlaying]);
+
+  useEffect(() => {
+    if (!isKnownPath) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  const closeQuickProject = useCallback(() => setQuickProject(null), []);
 
   if (!isKnownPath) {
     return (
@@ -86,7 +108,9 @@ export default function App() {
       </a>
       <NeuralCanvas theme={theme} />
       <CursorAura />
-      <Navbar theme={theme} onToggleTheme={toggleTheme} />
+      <ClickRipple />
+      <Navbar theme={theme} onToggleTheme={toggleTheme} onOpenPalette={openPalette} />
+      <ScrollRail />
       <main id="main" className="relative z-10">
         <Hero theme={theme} />
         <About />
@@ -100,6 +124,14 @@ export default function App() {
       <div className="relative z-10">
         <Footer />
       </div>
+      {quickProject ? <ProjectModal project={quickProject} onClose={closeQuickProject} /> : null}
+      <CommandPalette
+        open={paletteOpen}
+        onClose={closePalette}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onOpenProject={setQuickProject}
+      />
       {introPlaying && <IntroScreen onDone={() => setIntroPlaying(false)} />}
     </>
   );

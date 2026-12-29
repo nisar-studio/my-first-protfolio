@@ -596,6 +596,41 @@ export function createAndroidScene(
   orbitTrack.rotation.set(Math.PI / 2 - 0.32, 0.14, 0);
   orbitGroup.add(orbitTrack);
 
+  // Holographic concentric radar rings beneath the bust.
+  const holoGroup = new THREE.Group();
+  holoGroup.position.set(0, -1.32, 0);
+  holoGroup.rotation.x = Math.PI / 2;
+  root.add(holoGroup);
+
+  const holoOuterMat = new THREE.MeshBasicMaterial({
+    color: 0x4de8d9,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const holoOuter = new THREE.Mesh(new THREE.RingGeometry(0.82, 0.845, 72), holoOuterMat);
+  const holoInnerMat = new THREE.MeshBasicMaterial({
+    color: 0x9b82ff,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const holoInner = new THREE.Mesh(new THREE.RingGeometry(0.56, 0.578, 60), holoInnerMat);
+  holoGroup.add(holoOuter, holoInner);
+
+  // Expanding 3D shockwave ring fired on click/tap pulse.
+  const shockMat = new THREE.MeshBasicMaterial({
+    color: 0x67ecff,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const shockRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.48, 64), shockMat);
+  shockRing.position.set(0, 0.04, 0.56);
+  root.add(shockRing);
+
   // ------------------------------------------------------------------- frame
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   let pulse = 0;
@@ -675,16 +710,33 @@ export function createAndroidScene(
     orbitMatCyan.opacity = bootEase * (isDark ? 0.8 : 0.45) * (0.85 + pulse * 0.5);
     orbitTrackMat.opacity = bootEase * (isDark ? 0.16 : 0.12);
 
-    // Idle drift + pointer parallax, both frame-rate independent.
+    // Idle drift + pointer parallax with subtle roll banking, frame-rate independent.
+    const prevX = pointer.x;
     pointer.x += (pointer.tx - pointer.x) * Math.min(1, delta * 4.2);
     pointer.y += (pointer.ty - pointer.y) * Math.min(1, delta * 4.2);
+    const velX = (pointer.x - prevX) / Math.max(delta, 0.008);
 
     const idle = reduceMotion ? 0 : 1;
     head.rotation.y = pointer.x * 0.42 * idle + Math.sin(time * 0.52) * 0.08 * idle;
     head.rotation.x = -pointer.y * 0.2 * idle + Math.sin(time * 0.72) * 0.04 * idle;
+    head.rotation.z = Math.max(-0.08, Math.min(0.08, -velX * 0.035)) * idle;
     head.position.y = Math.sin(time * 1.05) * 0.036 * idle;
     root.rotation.y = -0.2 + pointer.x * 0.09 * idle;
     root.scale.setScalar(1 + pulse * 0.032 * idle);
+
+    holoOuterMat.opacity = bootEase * (isDark ? 0.28 : 0.2) * (0.85 + breath * 0.2 + pulse * 0.5);
+    holoInnerMat.opacity = bootEase * (isDark ? 0.34 : 0.24) * (0.85 + breath * 0.2 + pulse * 0.5);
+    holoOuter.rotation.z = time * 0.18 * idle;
+    holoInner.rotation.z = -time * 0.26 * idle;
+    holoGroup.scale.setScalar(1 + pulse * 0.14 * idle);
+
+    if (pulse > 0.01 && !reduceMotion) {
+      const progress = 1 - pulse;
+      shockRing.scale.setScalar(0.75 + progress * 2.4);
+      shockMat.opacity = pulse * (isDark ? 0.65 : 0.42);
+    } else {
+      shockMat.opacity = 0;
+    }
 
     if (ringPoints.length === 2) {
       ringPoints[0].rotation.y = time * 0.22 * idle + pointer.x * 0.12 * idle;
@@ -776,11 +828,16 @@ export function createAndroidScene(
   const syncOrbitTheme = () => {
     orbitMatViolet.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
     orbitMatCyan.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+    shockMat.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
     orbitMatViolet.color.setHex(isDark ? 0x9b82ff : 0x5a34e8);
     orbitMatCyan.color.setHex(isDark ? 0x4de8d9 : 0x07857c);
     orbitTrackMat.color.setHex(isDark ? 0x9b82ff : 0x5a34e8);
+    holoOuterMat.color.setHex(isDark ? 0x4de8d9 : 0x07857c);
+    holoInnerMat.color.setHex(isDark ? 0x9b82ff : 0x5a34e8);
+    shockMat.color.setHex(isDark ? 0x67ecff : 0x07857c);
     orbitMatViolet.needsUpdate = true;
     orbitMatCyan.needsUpdate = true;
+    shockMat.needsUpdate = true;
   };
   syncOrbitTheme();
 

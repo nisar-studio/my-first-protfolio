@@ -41,7 +41,9 @@ export function Credentials() {
               <Reveal key={item.title} delay={index * 70}>
                 <article
                   data-tilt-max="3.2"
-                  className="panel spotlight-card tilt-card relative flex h-full flex-col justify-between gap-5 overflow-hidden border-warn/25 p-6 sm:p-7"
+                  className={`panel spotlight-card tilt-card relative flex h-full flex-col justify-between gap-5 overflow-hidden border-warn/25 p-6 sm:p-7 ${
+                    isZephyr ? "beam-card beam-card--warm" : ""
+                  }`}
                 >
                   <div
                     aria-hidden="true"

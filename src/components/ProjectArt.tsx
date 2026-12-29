@@ -39,7 +39,7 @@ function Chrome({ title, badge }: { title: string; badge?: string }) {
             fill="rgba(149,124,255,0.14)"
             stroke="rgba(149,124,255,0.3)"
           />
-          <circle cx={badgeX + 12} cy="29" r="2.4" fill={VIOLET} />
+          <circle cx={badgeX + 12} cy="29" r="2.4" fill={VIOLET} className="svg-pulse" />
           <text
             x={badgeX + 19}
             y="32.4"
@@ -318,7 +318,7 @@ function ResearchArt() {
             />
           </g>
         ))}
-        <circle cx="352" cy="206" r="2.5" fill={CYAN} />
+        <circle cx="352" cy="206" r="2.5" fill={CYAN} className="svg-pulse" />
       </g>
 
       <g>
@@ -805,8 +805,8 @@ function FootballArt() {
         {/* Passing network & 3D shot arc */}
         <path d="M138,248 L196,204 L268,186" fill="none" stroke={CYAN} strokeWidth="1.5" strokeOpacity="0.65" />
         <path d="M196,204 L242,256 L296,228" fill="none" stroke={CYAN} strokeWidth="1.3" strokeOpacity="0.45" />
-        <path d="M268,186 Q320,136 364,202" fill="none" stroke={VIOLET} strokeWidth="2" />
-        <circle cx="364" cy="202" r="3.5" fill="#fff" />
+        <path d="M268,186 Q320,136 364,202" fill="none" stroke={VIOLET} strokeWidth="2" className="svg-flow" />
+        <circle cx="364" cy="202" r="3.5" fill="#fff" className="svg-pulse" />
         <text x="315" y="156" fill="#d9ceff" fontFamily={FONT} fontSize="6.4" fontWeight="600">
           102 km/h · 0.34 xG
         </text>
@@ -1030,7 +1030,7 @@ function FloodShieldArt() {
         </text>
 
         {/* Flood hotspot ellipses */}
-        <ellipse cx="148" cy="212" rx="46" ry="30" fill="rgba(255,138,155,0.12)" stroke="rgba(255,138,155,0.34)" strokeDasharray="3 3" />
+        <ellipse cx="148" cy="212" rx="46" ry="30" fill="rgba(255,138,155,0.12)" stroke="rgba(255,138,155,0.34)" strokeDasharray="3 3" className="svg-breathe" />
         <ellipse cx="268" cy="252" rx="40" ry="26" fill="rgba(242,182,109,0.1)" stroke="rgba(242,182,109,0.3)" strokeDasharray="3 3" />
 
         {/* Graph edges */}

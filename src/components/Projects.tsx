@@ -247,7 +247,7 @@ export function Projects() {
           {filter === "All" ? (
             <article
               data-tilt-max="2.2"
-              className="panel spotlight-card tilt-card project-card card-enter group grid overflow-hidden border-violet/25 lg:grid-cols-[1.12fr_0.88fr]"
+              className="panel beam-card spotlight-card tilt-card project-card card-enter group grid overflow-hidden border-violet/25 lg:grid-cols-[1.12fr_0.88fr]"
             >
                 <button
                   type="button"

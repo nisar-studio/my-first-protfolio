@@ -106,15 +106,43 @@ export function useScrolled(threshold = 12) {
 }
 
 /** Locks body scroll while a modal is open and restores it afterwards. */
+let scrollLockCount = 0;
+let savedBodyOverflow = "";
+
 export function useBodyScrollLock(locked: boolean) {
   useEffect(() => {
     if (!locked) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (scrollLockCount === 0) {
+      savedBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
+    scrollLockCount += 1;
     return () => {
-      document.body.style.overflow = previous;
+      scrollLockCount = Math.max(0, scrollLockCount - 1);
+      if (scrollLockCount === 0) {
+        document.body.style.overflow = savedBodyOverflow;
+      }
     };
   }, [locked]);
+}
+
+/** Ref-counted `inert` lock on `#root` so overlapping portals never get stuck inert. */
+let rootInertCount = 0;
+
+export function useRootInert(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    const rootEl = document.getElementById("root");
+    if (!rootEl) return;
+    rootInertCount += 1;
+    rootEl.inert = true;
+    return () => {
+      rootInertCount = Math.max(0, rootInertCount - 1);
+      if (rootInertCount === 0) {
+        rootEl.inert = false;
+      }
+    };
+  }, [active]);
 }
 
 export function useCopyToClipboard(resetMs = 2200) {

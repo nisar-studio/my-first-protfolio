@@ -921,15 +921,270 @@ body::before {
   .arch-flow,
   .modal-backdrop-in,
   .modal-panel-in,
-  .card-enter {
+  .card-enter,
+  .beam-card::after,
+  .hero-meteor,
+  .hero-word-inner,
+  .svg-pulse,
+  .svg-breathe,
+  .svg-flow,
+  .click-ripple,
+  .intro-radar {
     animation: none !important;
     transition: none !important;
     transform: none !important;
   }
 
+  .hero-word-inner {
+    opacity: 1 !important;
+  }
+
+  .hero-meteor {
+    display: none !important;
+  }
+
   .section-rule {
     transform: scaleX(1) !important;
     transition: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Signature Wow Effects: Border Beam, Meteors, Masked Reveal,
+   SVG Live Pulses, Click Ripples, Intro Radar
+   --------------------------------------------------------------- */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.beam-card {
+  position: relative;
+}
+
+.beam-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 240deg,
+    color-mix(in srgb, var(--violet) 85%, transparent) 290deg,
+    var(--cyan) 325deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.85;
+  animation: beam-spin 6.5s linear infinite;
+}
+
+.beam-card--warm::after {
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 250deg,
+    color-mix(in srgb, var(--warn) 90%, transparent) 300deg,
+    var(--violet) 330deg,
+    transparent 360deg
+  );
+  animation-duration: 7.5s;
+}
+
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+/* Diagonal ambient hero light streaks */
+.hero-meteor {
+  position: absolute;
+  width: 140px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--cyan), #fff);
+  opacity: 0;
+  transform: rotate(-32deg);
+  filter: drop-shadow(0 0 6px var(--cyan));
+  animation: meteor-fly 9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+[data-theme="light"] .hero-meteor {
+  background: linear-gradient(90deg, transparent, var(--violet), var(--cyan));
+  filter: drop-shadow(0 0 4px rgba(90, 52, 232, 0.35));
+}
+
+.hero-meteor--1 {
+  top: 14%;
+  left: 12%;
+  animation-delay: 1.4s;
+  animation-duration: 10s;
+}
+
+.hero-meteor--2 {
+  top: 28%;
+  left: 48%;
+  width: 180px;
+  animation-delay: 4.8s;
+  animation-duration: 12s;
+}
+
+.hero-meteor--3 {
+  top: 62%;
+  left: 6%;
+  width: 110px;
+  background: linear-gradient(90deg, transparent, var(--violet), #fff);
+  filter: drop-shadow(0 0 6px var(--violet));
+  animation-delay: 7.2s;
+  animation-duration: 11s;
+}
+
+@keyframes meteor-fly {
+  0% {
+    opacity: 0;
+    transform: translate3d(-120px, 70px, 0) rotate(-32deg);
+  }
+  8% {
+    opacity: 0.72;
+  }
+  24% {
+    opacity: 0;
+    transform: translate3d(380px, -230px, 0) rotate(-32deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(380px, -230px, 0) rotate(-32deg);
+  }
+}
+
+/* Masked word-by-word hero headline entrance */
+.hero-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.hero-word-inner {
+  display: inline-block;
+  transform: translateY(108%);
+  opacity: 0;
+  animation: word-rise 780ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
+  animation-delay: var(--word-delay, 0ms);
+}
+
+html[data-intro="playing"] .hero-word-inner {
+  animation-play-state: paused;
+}
+
+@keyframes word-rise {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Live subtle animations inside SVG concept previews */
+.svg-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svg-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes svg-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.4;
+  }
+}
+
+.svg-breathe {
+  animation: svg-breathe 3.8s ease-in-out infinite;
+}
+
+@keyframes svg-breathe {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.svg-flow {
+  stroke-dasharray: 4 4;
+  animation: arch-flow 1.9s linear infinite;
+}
+
+/* Click radial energy ripple */
+.click-ripple {
+  position: fixed;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  margin-top: -11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cyan);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--cyan) 55%, transparent);
+  pointer-events: none;
+  z-index: 79;
+  animation: ripple-expand 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ripple-expand {
+  from {
+    transform: scale(0.4);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+
+/* Cinematic radar framing ring on IntroScreen */
+.intro-radar {
+  position: absolute;
+  width: min(24rem, 72vw);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--violet) 24%, transparent);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 295deg,
+    color-mix(in srgb, var(--cyan) 22%, transparent) 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 58%, #000 59%, #000 100%);
+  mask-image: radial-gradient(circle, transparent 58%, #000 59%, #000 100%);
+  animation: orbit-spin-simple 3.4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes orbit-spin-simple {
+  to {
+    transform: rotate(360deg);
   }
 }
 

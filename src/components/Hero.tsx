@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail, Sparkles } from "lucide-react";
 import { profile } from "../data/profile";
-import { featuredProjects } from "../data/projects";
+import { featuredProjects, projects } from "../data/projects";
 import type { Theme } from "../lib/hooks";
 import { AndroidStage } from "./AndroidStage";
 import { CountUp, Magnetic, RotatingRole } from "./MotionWidgets";
@@ -41,6 +41,7 @@ type Props = {
 
 export function Hero({ theme }: Props) {
   const featuredName = featuredProjects[0]?.name ?? "Football Vision";
+  const liveCount = projects.filter((p) => p.live).length;
   const stageParallaxRef = useRef<HTMLDivElement>(null);
   const copyParallaxRef = useRef<HTMLDivElement>(null);
 
@@ -78,10 +79,13 @@ export function Hero({ theme }: Props) {
       aria-labelledby="hero-heading"
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-28 pb-6 md:pt-32"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="bg-grid mask-fade absolute inset-0 opacity-60" />
         <div className="hero-aurora absolute left-[68%] top-[44%] h-[42rem] w-[42rem] -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute -left-24 top-[18%] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(155,130,255,0.12),transparent_66%)] blur-3xl" />
+        <span className="hero-meteor hero-meteor--1" />
+        <span className="hero-meteor hero-meteor--2" />
+        <span className="hero-meteor hero-meteor--3" />
         <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent to-bg" />
       </div>
 
@@ -89,7 +93,7 @@ export function Hero({ theme }: Props) {
         <div ref={copyParallaxRef} className="hero-copy order-last will-change-transform lg:order-first">
           <Reveal>
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-panel-strong/80 px-3.5 py-1.5 text-[0.72rem] font-medium text-ink/90 shadow-[inset_0_1px_0_var(--specular)] backdrop-blur-md">
+              <span className="beam-card inline-flex items-center gap-2 rounded-full border border-line-strong bg-panel-strong/80 px-3.5 py-1.5 text-[0.72rem] font-medium text-ink/90 shadow-[inset_0_1px_0_var(--specular)] backdrop-blur-md">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green opacity-65" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-green" />
@@ -119,25 +123,25 @@ export function Hero({ theme }: Props) {
             </p>
           </Reveal>
 
-          <Reveal delay={130}>
-            <h1
-              id="hero-heading"
-              className="text-balance mt-4 max-w-[44rem] text-[2.65rem] font-medium leading-[0.96] tracking-[-0.048em] text-ink sm:text-[3.75rem] lg:text-[4.35rem]"
-            >
-              {profile.heroTitle.split(/(Intelligent)/).map((part, index) =>
-                part === "Intelligent" ? (
-                  <em
-                    key={index}
-                    className="text-gradient-flow font-serif font-normal italic tracking-[-0.02em]"
-                  >
-                    {part}
-                  </em>
-                ) : (
-                  part
-                ),
-              )}
-            </h1>
-          </Reveal>
+          <h1
+            id="hero-heading"
+            className="text-balance mt-4 max-w-[44rem] text-[2.65rem] font-medium leading-[0.96] tracking-[-0.048em] text-ink sm:text-[3.75rem] lg:text-[4.35rem]"
+          >
+            {profile.heroTitle.split(" ").map((word, index) => (
+              <span key={`${word}-${index}`} className="hero-word mr-[0.22em] last:mr-0">
+                <span
+                  className={`hero-word-inner ${
+                    word === "Intelligent"
+                      ? "text-gradient-flow font-serif font-normal italic tracking-[-0.02em]"
+                      : ""
+                  }`}
+                  style={{ "--word-delay": `${90 + index * 65}ms` } as React.CSSProperties}
+                >
+                  {word}
+                </span>
+              </span>
+            ))}
+          </h1>
 
           <Reveal delay={190}>
             <p className="mt-5 max-w-xl text-[0.96rem] leading-[1.72] text-muted sm:text-[1.03rem]">
@@ -200,7 +204,7 @@ export function Hero({ theme }: Props) {
               <div className="min-w-0">
                 <dt className="sr-only">Deployed AI apps</dt>
                 <dd className="tabular text-[1.02rem] font-semibold tracking-[-0.025em] text-ink sm:text-[1.08rem]">
-                  <CountUp to={4} durationMs={900} suffix=" Live" />
+                  <CountUp to={liveCount} durationMs={900} suffix=" Live" />
                 </dd>
                 <p className="mt-0.5 text-[0.68rem] leading-snug text-faint">Deployed AI apps</p>
               </div>

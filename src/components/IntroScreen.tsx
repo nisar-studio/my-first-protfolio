@@ -8,7 +8,7 @@ const BOOT_LINES = [
 ];
 
 const LEAVE_MS = 760;
-const BOOT_MS = 2350;
+const BOOT_MS = 1950;
 
 type Props = {
   onDone: () => void;
@@ -96,6 +96,7 @@ export function IntroScreen({ onDone }: Props) {
       </div>
 
       <div className="intro-center">
+        <div aria-hidden="true" className="intro-radar" />
         <div className="intro-mark" aria-hidden="true">
           MN
         </div>
