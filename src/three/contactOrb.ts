@@ -45,33 +45,33 @@ export function createContactOrb(
   scene.add(group);
 
   const outerMat = new THREE.MeshBasicMaterial({
-    color: isDark ? 0x9b82ff : 0x5a34e8,
+    color: isDark ? 0xd9b87e : 0x8c6525,
     wireframe: true,
     transparent: true,
-    opacity: isDark ? 0.55 : 0.42,
+    opacity: isDark ? 0.5 : 0.4,
   });
   const outer = new THREE.Mesh(new THREE.IcosahedronGeometry(0.95, 1), outerMat);
 
   const innerMat = new THREE.MeshBasicMaterial({
-    color: isDark ? 0x4de8d9 : 0x07857c,
+    color: isDark ? 0xf4f1ea : 0x141311,
     wireframe: true,
     transparent: true,
-    opacity: isDark ? 0.72 : 0.58,
+    opacity: isDark ? 0.6 : 0.48,
   });
   const inner = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), innerMat);
 
   const ringAMat = new THREE.MeshBasicMaterial({
-    color: isDark ? 0x4de8d9 : 0x07857c,
+    color: isDark ? 0xf4f1ea : 0x4d483e,
     transparent: true,
-    opacity: isDark ? 0.45 : 0.34,
+    opacity: isDark ? 0.36 : 0.28,
   });
   const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.012, 8, 72), ringAMat);
   ringA.rotation.set(1.18, 0.35, 0);
 
   const ringBMat = new THREE.MeshBasicMaterial({
-    color: isDark ? 0x9b82ff : 0x5a34e8,
+    color: isDark ? 0xd9b87e : 0x8c6525,
     transparent: true,
-    opacity: isDark ? 0.36 : 0.28,
+    opacity: isDark ? 0.32 : 0.26,
   });
   const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.008, 8, 72), ringBMat);
   ringB.rotation.set(-0.92, -0.5, 0.25);
@@ -157,10 +157,10 @@ export function createContactOrb(
 
   const setTheme = (next: "dark" | "light") => {
     isDark = next === "dark";
-    outerMat.color.setHex(isDark ? 0x9b82ff : 0x5a34e8);
-    innerMat.color.setHex(isDark ? 0x4de8d9 : 0x07857c);
-    ringAMat.color.setHex(isDark ? 0x4de8d9 : 0x07857c);
-    ringBMat.color.setHex(isDark ? 0x9b82ff : 0x5a34e8);
+    outerMat.color.setHex(isDark ? 0xd9b87e : 0x8c6525);
+    innerMat.color.setHex(isDark ? 0xf4f1ea : 0x141311);
+    ringAMat.color.setHex(isDark ? 0xf4f1ea : 0x4d483e);
+    ringBMat.color.setHex(isDark ? 0xd9b87e : 0x8c6525);
     if (reduceMotion) renderOnce();
   };
 

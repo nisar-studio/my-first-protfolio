@@ -109,12 +109,8 @@ export function Hero({ theme, onOpenTerminal }: Props) {
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-28 pb-6 md:pt-32"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="bg-grid mask-fade absolute inset-0 opacity-60" />
+        <div className="bg-grid mask-fade absolute inset-0 opacity-45" />
         <div className="hero-aurora absolute left-[68%] top-[44%] h-[42rem] w-[42rem] -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute -left-24 top-[18%] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(155,130,255,0.12),transparent_66%)] blur-3xl" />
-        <span className="hero-meteor hero-meteor--1" />
-        <span className="hero-meteor hero-meteor--2" />
-        <span className="hero-meteor hero-meteor--3" />
         <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent to-bg" />
       </div>
 
@@ -122,7 +118,7 @@ export function Hero({ theme, onOpenTerminal }: Props) {
         <div ref={copyParallaxRef} className="hero-copy order-last will-change-transform lg:order-first">
           <Reveal>
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="beam-card inline-flex items-center gap-2 rounded-full border border-line-strong bg-panel-strong/80 px-3.5 py-1.5 text-[0.72rem] font-medium text-ink/90 shadow-[inset_0_1px_0_var(--specular)] backdrop-blur-md">
+              <span className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-panel-strong/80 px-3.5 py-1.5 text-[0.72rem] font-medium text-ink/90 shadow-[inset_0_1px_0_var(--specular)] backdrop-blur-md">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green opacity-65" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-green" />
@@ -160,8 +156,8 @@ export function Hero({ theme, onOpenTerminal }: Props) {
               <span key={`${word}-${index}`} className="hero-word mr-[0.22em] last:mr-0">
                 <span
                   className={`hero-word-inner ${
-                    word === "Intelligent"
-                      ? "text-gradient-flow font-serif font-normal italic tracking-[-0.02em]"
+                    word.replace(/[^a-zA-Z]/g, "") === "Truth"
+                      ? "font-serif font-normal italic tracking-[-0.015em] text-violet"
                       : ""
                   }`}
                   style={{ "--word-delay": `${90 + index * 65}ms` } as React.CSSProperties}
@@ -181,7 +177,7 @@ export function Hero({ theme, onOpenTerminal }: Props) {
           <Reveal delay={250}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Magnetic>
-                <a href="#projects" className="btn btn-primary btn-pulse-aura group">
+                <a href="#projects" className="btn btn-primary group">
                   Explore My Work
                   <ArrowRight
                     aria-hidden="true"
@@ -263,19 +259,6 @@ export function Hero({ theme, onOpenTerminal }: Props) {
           <div ref={stageParallaxRef} className="hero-stage cursor-pointer will-change-transform">
             <div aria-hidden="true" className="hero-orbit" />
             <div aria-hidden="true" className="hero-orbit hero-orbit--inner" />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-4 top-5 hidden items-center gap-2 font-mono text-[0.58rem] uppercase tracking-[0.22em] text-faint sm:flex"
-            >
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan" />
-              MN.OS // 01
-            </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-4 top-5 hidden font-mono text-[0.58rem] uppercase tracking-[0.22em] text-faint sm:block"
-            >
-              Click to pulse
-            </div>
             <AndroidStage ref={androidRef} theme={theme} className="relative z-10 h-full w-full" />
           </div>
           <div
@@ -283,14 +266,14 @@ export function Hero({ theme, onOpenTerminal }: Props) {
             aria-label="3D model controls"
             onClick={(event) => event.stopPropagation()}
             onPointerDown={(event) => event.stopPropagation()}
-            className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line-strong bg-bg-soft/95 p-1 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.72)] backdrop-blur-xl"
+            className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line-strong bg-bg-soft/95 p-1 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.62)] backdrop-blur-xl"
           >
             <button
               type="button"
               disabled={reduceMotion}
               onClick={() => androidRef.current?.replayAssembly()}
               title={reduceMotion ? "Disabled under reduced motion" : "Replay 3D assembly animation"}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-ink transition-colors hover:bg-panel-strong disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex min-h-[2.25rem] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-ink transition-colors hover:bg-panel-strong disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0"
             >
               <RefreshCw aria-hidden="true" size={11} />
               Assemble
@@ -300,7 +283,7 @@ export function Hero({ theme, onOpenTerminal }: Props) {
               disabled={reduceMotion}
               onClick={() => androidRef.current?.triggerPulse()}
               title={reduceMotion ? "Disabled under reduced motion" : "Trigger holographic shockwave pulse"}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-ink transition-colors hover:bg-cyan/15 hover:text-cyan disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex min-h-[2.25rem] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-ink transition-colors hover:bg-violet-soft hover:text-violet disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0"
             >
               <Zap aria-hidden="true" size={11} />
               Pulse
@@ -310,9 +293,9 @@ export function Hero({ theme, onOpenTerminal }: Props) {
               aria-pressed={wireframe}
               onClick={toggleWireframe}
               title="Toggle 3D wireframe mesh"
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] transition-colors ${
+              className={`inline-flex min-h-[2.25rem] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] transition-colors sm:min-h-0 ${
                 wireframe
-                  ? "bg-violet-soft text-violet shadow-[inset_0_0_0_1px_rgba(155,130,255,0.5)]"
+                  ? "bg-violet-soft text-violet shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--violet)_48%,transparent)]"
                   : "text-ink hover:bg-panel-strong"
               }`}
             >

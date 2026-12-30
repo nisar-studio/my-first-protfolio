@@ -79,10 +79,10 @@ export function NeuralCanvas({ theme }: { theme: Theme }) {
       if (document.hidden) return;
 
       const isDark = themeRef.current === "dark";
-      const violetRgb = isDark ? "155, 130, 255" : "90, 52, 232";
-      const cyanRgb = isDark ? "77, 232, 217" : "7, 133, 124";
-      const maxDist = width < 640 ? 110 : 148;
-      const pointerDist = 175;
+      const violetRgb = isDark ? "217, 184, 126" : "140, 101, 37";
+      const cyanRgb = isDark ? "244, 241, 234" : "20, 19, 17";
+      const maxDist = width < 640 ? 105 : 138;
+      const pointerDist = 155;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -127,7 +127,7 @@ export function NeuralCanvas({ theme }: { theme: Theme }) {
           const dy = a.y - b.y;
           const dist = Math.hypot(dx, dy);
           if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * (isDark ? 0.16 : 0.11);
+            const alpha = (1 - dist / maxDist) * (isDark ? 0.075 : 0.055);
             const rgb = a.hue === "cyan" || b.hue === "cyan" ? cyanRgb : violetRgb;
             ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
             ctx.beginPath();
@@ -143,7 +143,7 @@ export function NeuralCanvas({ theme }: { theme: Theme }) {
           const dy = pointer.y - a.y;
           const dist = Math.hypot(dx, dy);
           if (dist < pointerDist) {
-            const alpha = (1 - dist / pointerDist) * (isDark ? 0.34 : 0.22);
+            const alpha = (1 - dist / pointerDist) * (isDark ? 0.16 : 0.12);
             ctx.strokeStyle = `rgba(${a.hue === "cyan" ? cyanRgb : violetRgb}, ${alpha.toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -153,7 +153,7 @@ export function NeuralCanvas({ theme }: { theme: Theme }) {
         }
 
         // Draw node dot
-        ctx.fillStyle = `rgba(${a.hue === "cyan" ? cyanRgb : violetRgb}, ${isDark ? 0.52 : 0.38})`;
+        ctx.fillStyle = `rgba(${a.hue === "cyan" ? cyanRgb : violetRgb}, ${isDark ? 0.26 : 0.2})`;
         ctx.beginPath();
         ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
         ctx.fill();

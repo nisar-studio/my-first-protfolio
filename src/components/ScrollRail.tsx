@@ -42,7 +42,7 @@ export function ScrollRail() {
             <span
               className={`block shrink-0 rounded-full transition-all duration-300 ${
                 isActive
-                  ? "h-5 w-1.5 bg-gradient-to-b from-violet to-cyan shadow-[0_0_10px_var(--cyan)]"
+                  ? "h-5 w-1.5 bg-violet"
                   : "h-1.5 w-1.5 bg-line-strong group-hover:bg-violet"
               }`}
             />

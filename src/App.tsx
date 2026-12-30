@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { About } from "./components/About";
-import { ClickRipple } from "./components/ClickRipple";
 import { CommandPalette } from "./components/CommandPalette";
 import { Contact } from "./components/Contact";
 import { Credentials } from "./components/Credentials";
-import { CursorAura } from "./components/CursorAura";
 import { Exploring } from "./components/Exploring";
 import { Footer } from "./components/Footer";
 import { GitHubSection } from "./components/GitHubSection";
@@ -118,8 +116,6 @@ export default function App() {
         Skip to content
       </a>
       <NeuralCanvas theme={theme} />
-      <CursorAura />
-      <ClickRipple />
       <Navbar theme={theme} onToggleTheme={toggleTheme} onOpenPalette={openPalette} />
       <ScrollRail />
       <main id="main" className="relative z-10">

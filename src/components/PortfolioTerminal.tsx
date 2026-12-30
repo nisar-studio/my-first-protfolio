@@ -233,7 +233,7 @@ export function PortfolioTerminal({ open, onClose, theme, onSetTheme, onOpenProj
         role="dialog"
         aria-modal="true"
         aria-label="Interactive portfolio terminal"
-        className="modal-panel-in beam-card flex h-[78vh] max-h-[36rem] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-line-strong bg-[#07080f]/95 text-[#e8ebf5] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.9)] backdrop-blur-2xl sm:rounded-2xl"
+        className="modal-panel-in flex h-[78vh] max-h-[36rem] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-line-strong bg-[#0e0d0b]/96 text-[#f4f1ea] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.9)] backdrop-blur-2xl sm:rounded-2xl"
       >
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
           <div className="flex items-center gap-2.5 font-mono text-[0.68rem] text-white/70">
@@ -242,7 +242,7 @@ export function PortfolioTerminal({ open, onClose, theme, onSetTheme, onOpenProj
               <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
             </span>
-            <Terminal aria-hidden="true" size={13} className="ml-2 text-[#4de8d9]" />
+            <Terminal aria-hidden="true" size={13} className="ml-2 text-[#d9b87e]" />
             <span>nisar@portfolio:~</span>
           </div>
           <button
@@ -261,17 +261,17 @@ export function PortfolioTerminal({ open, onClose, theme, onSetTheme, onOpenProj
         >
           {entries.map((entry) => (
             <div key={entry.id} className="mb-4 last:mb-0">
-              <p className="flex items-center gap-2 text-[#4de8d9]">
-                <span className="text-[#9b82ff]">❯</span>
+              <p className="flex items-center gap-2 text-[#d9b87e]">
+                <span className="text-[#f4f1ea]/60">❯</span>
                 <span>{entry.command}</span>
               </p>
               <div
                 className={`mt-1.5 space-y-1 pl-4 ${
                   entry.tone === "warn"
-                    ? "text-[#f0be73]"
+                    ? "text-[#e0a96d]"
                     : entry.tone === "accent"
-                      ? "text-[#d9d4ff]"
-                      : "text-white/75"
+                      ? "text-[#f4f1ea]"
+                      : "text-[#f4f1ea]/75"
                 }`}
               >
                 {entry.lines.map((line, i) => (
@@ -291,7 +291,7 @@ export function PortfolioTerminal({ open, onClose, theme, onSetTheme, onOpenProj
               key={cmd}
               type="button"
               onClick={() => execute(cmd)}
-              className="rounded-full border border-white/15 px-2.5 py-0.5 text-white/65 transition-colors hover:border-[#4de8d9]/60 hover:text-[#4de8d9]"
+              className="rounded-full border border-white/15 px-2.5 py-0.5 text-white/65 transition-colors hover:border-[#d9b87e]/60 hover:text-[#d9b87e]"
             >
               {cmd}
             </button>
@@ -299,7 +299,7 @@ export function PortfolioTerminal({ open, onClose, theme, onSetTheme, onOpenProj
         </div>
 
         <div className="flex items-center gap-2.5 border-t border-white/10 bg-black/30 px-4 py-3 font-mono text-[0.82rem]">
-          <span className="text-[#9b82ff]" aria-hidden="true">
+          <span className="text-[#d9b87e]" aria-hidden="true">
             ❯
           </span>
           <input

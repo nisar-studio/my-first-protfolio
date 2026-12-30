@@ -243,7 +243,7 @@ export function Contact({ theme }: ContactProps) {
         </Reveal>
 
         <Reveal delay={100}>
-          <div className="panel beam-card spotlight-card p-6 sm:p-7">
+          <div className="panel spotlight-card p-6 sm:p-7">
             {status === "handoff" ? (
               <div role="status" aria-live="polite" className="flex h-full flex-col justify-center py-6">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full border border-cyan/30 bg-cyan/10 text-cyan">

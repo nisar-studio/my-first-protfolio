@@ -9,7 +9,7 @@ export const profile = {
   firstName: "Mohammed",
   wordmark: "MN.",
   headline: "AI & ML Student | AI-Integrated Full-Stack Developer",
-  heroTitle: "Building Intelligent Experiences with AI & Code.",
+  heroTitle: "AI Systems Where Code Computes the Truth.",
   heroDescription:
     "I design and ship AI-integrated systems where deterministic code computes truth and models explain, plan, or retrieve over real data — spanning Python, FastAPI, React, Three.js, RAG, and agentic workflows.",
   email: "mnisaruddin56@gmail.com",

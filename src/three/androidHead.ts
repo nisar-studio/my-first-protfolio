@@ -55,14 +55,14 @@ function buildEnvironment(renderer: THREE.WebGLRenderer, bright: boolean) {
   const sky = context.createLinearGradient(0, 0, 0, 256);
   if (bright) {
     sky.addColorStop(0, "#ffffff");
-    sky.addColorStop(0.45, "#c8cde0");
-    sky.addColorStop(0.72, "#6d7285");
-    sky.addColorStop(1, "#1d1f27");
+    sky.addColorStop(0.45, "#dcd6c9");
+    sky.addColorStop(0.72, "#787266");
+    sky.addColorStop(1, "#211e1a");
   } else {
-    sky.addColorStop(0, "#4a4f66");
-    sky.addColorStop(0.42, "#171922");
-    sky.addColorStop(0.75, "#0a0b11");
-    sky.addColorStop(1, "#05060a");
+    sky.addColorStop(0, "#59534a");
+    sky.addColorStop(0.42, "#211e1a");
+    sky.addColorStop(0.75, "#0f0d0b");
+    sky.addColorStop(1, "#080706");
   }
   context.fillStyle = sky;
   context.fillRect(0, 0, 128, 256);
@@ -75,9 +75,9 @@ function buildEnvironment(renderer: THREE.WebGLRenderer, bright: boolean) {
     context.fillStyle = g;
     context.fillRect(x - w, y - h, w * 2, h * 2);
   };
-  strip(28, 70, 46, 46, bright ? "rgba(255,255,255,1)" : "rgba(214,222,255,0.95)");
-  strip(104, 120, 40, 40, bright ? "rgba(255,240,225,0.9)" : "rgba(120,236,255,0.75)");
-  strip(60, 20, 54, 30, bright ? "rgba(255,255,255,0.8)" : "rgba(160,130,255,0.6)");
+  strip(28, 70, 46, 46, bright ? "rgba(255,255,255,1)" : "rgba(244,236,220,0.92)");
+  strip(104, 120, 40, 40, bright ? "rgba(255,240,218,0.88)" : "rgba(217,184,126,0.78)");
+  strip(60, 20, 54, 30, bright ? "rgba(255,255,255,0.8)" : "rgba(217,184,126,0.52)");
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.mapping = THREE.EquirectangularReflectionMapping;
@@ -122,21 +122,21 @@ function plate(
 
 function getThemeConfig(dark: boolean) {
   return {
-    armor: dark ? 0x727c96 : 0x667085,
-    armorLight: dark ? 0xb1bcd4 : 0xa6b2ca,
-    face: dark ? 0x525b72 : 0x4e576c,
-    rubber: dark ? 0x1e222e : 0x2a2d38,
-    seam: dark ? 0xa58bff : 0x6a45f0,
-    keyIntensity: dark ? 6.2 : 3.2,
-    topIntensity: dark ? 2.8 : 1.9,
-    rimVioletIntensity: dark ? 38 : 18,
-    rimCyanIntensity: dark ? 32 : 16,
-    fillIntensity: dark ? 1.85 : 1.7,
-    ambientIntensity: dark ? 1.05 : 1.35,
-    exposure: dark ? 1.25 : 1.02,
-    haloOpacity: dark ? 0.24 : 0.11,
-    bloomOpacity: dark ? 0.65 : 0.42,
-    sweepOpacity: dark ? 0.56 : 0.4,
+    armor: dark ? 0x5c5750 : 0x6f6a60,
+    armorLight: dark ? 0xa69f92 : 0xa69f92,
+    face: dark ? 0x3f3c37 : 0x534e46,
+    rubber: dark ? 0x1a1816 : 0x2a2723,
+    seam: dark ? 0xd9b87e : 0x8c6525,
+    keyIntensity: dark ? 5.6 : 3.2,
+    topIntensity: dark ? 2.6 : 1.9,
+    rimVioletIntensity: dark ? 32 : 16,
+    rimCyanIntensity: dark ? 24 : 14,
+    fillIntensity: dark ? 1.8 : 1.65,
+    ambientIntensity: dark ? 1.0 : 1.35,
+    exposure: dark ? 1.18 : 1.02,
+    haloOpacity: dark ? 0.16 : 0.08,
+    bloomOpacity: dark ? 0.48 : 0.3,
+    sweepOpacity: dark ? 0.45 : 0.32,
   };
 }
 
@@ -170,8 +170,8 @@ function createMaterials(dark: boolean) {
     flatShading: true,
   });
   const visor = new THREE.MeshStandardMaterial({
-    color: 0x07131a,
-    emissive: new THREE.Color(0x67ecff),
+    color: 0x1a1610,
+    emissive: new THREE.Color(0xe6c78d),
     emissiveIntensity: 0,
     metalness: 0.4,
     roughness: 0.15,
@@ -184,7 +184,7 @@ function createMaterials(dark: boolean) {
     toneMapped: false,
   });
   const core = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(0xe8fbff),
+    color: new THREE.Color(0xf4f1ea),
     transparent: true,
     opacity: 0,
     toneMapped: false,
@@ -227,19 +227,19 @@ export function createAndroidScene(
   const key = new THREE.DirectionalLight(0xffffff, themeConfig.keyIntensity);
   key.position.set(-3.4, 4.2, 4.6);
 
-  const top = new THREE.DirectionalLight(0xd9e3ff, themeConfig.topIntensity);
+  const top = new THREE.DirectionalLight(0xf6f0e4, themeConfig.topIntensity);
   top.position.set(1.4, 5.0, 1.2);
 
-  const rimViolet = new THREE.PointLight(0x8f6bff, themeConfig.rimVioletIntensity, 16, 2);
+  const rimViolet = new THREE.PointLight(0xd9b87e, themeConfig.rimVioletIntensity, 16, 2);
   rimViolet.position.set(3.2, 1.2, -2.0);
 
-  const rimCyan = new THREE.PointLight(0x4ce6ff, themeConfig.rimCyanIntensity, 16, 2);
+  const rimCyan = new THREE.PointLight(0xf4f1ea, themeConfig.rimCyanIntensity, 16, 2);
   rimCyan.position.set(-3.0, -1.2, 1.6);
 
-  const fill = new THREE.DirectionalLight(0xb8c4ff, themeConfig.fillIntensity);
+  const fill = new THREE.DirectionalLight(0xc9c2b6, themeConfig.fillIntensity);
   fill.position.set(2.5, -2.0, 3.2);
 
-  const ambient = new THREE.AmbientLight(0x9aa2c4, themeConfig.ambientIntensity);
+  const ambient = new THREE.AmbientLight(0x9e988c, themeConfig.ambientIntensity);
 
   scene.add(key, top, rimViolet, rimCyan, fill, ambient);
 
@@ -415,7 +415,7 @@ export function createAndroidScene(
   ownedTextures.push(bloomTexture);
   const bloomMaterial = new THREE.MeshBasicMaterial({
     map: bloomTexture,
-    color: new THREE.Color(0x6fe8ff),
+    color: new THREE.Color(0xe6c78d),
     transparent: true,
     opacity: 0,
     blending: THREE.AdditiveBlending,
@@ -518,7 +518,7 @@ export function createAndroidScene(
   ownedTextures.push(sweepTexture);
   const sweepMaterial = new THREE.MeshBasicMaterial({
     map: sweepTexture,
-    color: new THREE.Color(0x9ef7ff),
+    color: new THREE.Color(0xf4e8d0),
     transparent: true,
     opacity: 0,
     blending: THREE.AdditiveBlending,
@@ -534,7 +534,7 @@ export function createAndroidScene(
   ownedTextures.push(haloTexture);
   const haloMaterial = new THREE.MeshBasicMaterial({
     map: haloTexture,
-    color: new THREE.Color(0x7c6bff),
+    color: new THREE.Color(0xd9b87e),
     transparent: true,
     opacity: 0,
     blending: THREE.AdditiveBlending,
@@ -585,12 +585,12 @@ export function createAndroidScene(
     return mat;
   };
 
-  const orbitMatViolet = createOrbitRing(36, 1.05, 0x9b82ff, 0.36, 0.16, 0.036);
-  const orbitMatCyan = createOrbitRing(28, 1.24, 0x4de8d9, -0.28, -0.22, 0.032);
+  const orbitMatViolet = createOrbitRing(36, 1.05, 0xd9b87e, 0.36, 0.16, 0.036);
+  const orbitMatCyan = createOrbitRing(28, 1.24, 0xf4f1ea, -0.28, -0.22, 0.032);
 
   // Subtle floating orbital torus hairline for depth parallax.
   const orbitTrackMat = new THREE.MeshBasicMaterial({
-    color: 0x9b82ff,
+    color: 0xd9b87e,
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -606,14 +606,14 @@ export function createAndroidScene(
   root.add(holoGroup);
 
   const holoOuterMat = new THREE.MeshBasicMaterial({
-    color: 0x4de8d9,
+    color: 0xd9cfbc,
     transparent: true,
     opacity: 0,
     depthWrite: false,
   });
   const holoOuter = new THREE.Mesh(new THREE.RingGeometry(0.82, 0.845, 72), holoOuterMat);
   const holoInnerMat = new THREE.MeshBasicMaterial({
-    color: 0x9b82ff,
+    color: 0xd9b87e,
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -623,7 +623,7 @@ export function createAndroidScene(
 
   // Expanding 3D shockwave ring fired on click/tap pulse.
   const shockMat = new THREE.MeshBasicMaterial({
-    color: 0x67ecff,
+    color: 0xe6c78d,
     transparent: true,
     opacity: 0,
     blending: THREE.AdditiveBlending,
@@ -832,12 +832,12 @@ export function createAndroidScene(
     orbitMatViolet.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
     orbitMatCyan.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
     shockMat.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
-    orbitMatViolet.color.setHex(isDark ? 0x9b82ff : 0x5a34e8);
-    orbitMatCyan.color.setHex(isDark ? 0x4de8d9 : 0x07857c);
-    orbitTrackMat.color.setHex(isDark ? 0x9b82ff : 0x5a34e8);
-    holoOuterMat.color.setHex(isDark ? 0x4de8d9 : 0x07857c);
-    holoInnerMat.color.setHex(isDark ? 0x9b82ff : 0x5a34e8);
-    shockMat.color.setHex(isDark ? 0x67ecff : 0x07857c);
+    orbitMatViolet.color.setHex(isDark ? 0xd9b87e : 0x8c6525);
+    orbitMatCyan.color.setHex(isDark ? 0xf4f1ea : 0x3b3730);
+    orbitTrackMat.color.setHex(isDark ? 0xd9b87e : 0x8c6525);
+    holoOuterMat.color.setHex(isDark ? 0xd9cfbc : 0x58544b);
+    holoInnerMat.color.setHex(isDark ? 0xd9b87e : 0x8c6525);
+    shockMat.color.setHex(isDark ? 0xe6c78d : 0x8c6525);
     orbitMatViolet.needsUpdate = true;
     orbitMatCyan.needsUpdate = true;
     shockMat.needsUpdate = true;

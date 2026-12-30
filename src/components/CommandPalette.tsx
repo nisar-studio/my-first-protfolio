@@ -254,7 +254,7 @@ export function CommandPalette({
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
-        className="modal-panel-in beam-card w-full max-w-xl overflow-hidden rounded-2xl border border-line-strong bg-bg-soft/95 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
+        className="modal-panel-in w-full max-w-xl overflow-hidden rounded-2xl border border-line-strong bg-bg-soft/95 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
       >
         <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
           <Search aria-hidden="true" size={17} className="shrink-0 text-violet" />

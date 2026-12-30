@@ -18,56 +18,56 @@ export const projectTheme: Record<
   { glowA: string; glowB: string; address: string; chip: string }
 > = {
   football: {
-    glowA: "rgba(16, 185, 129, 0.42)",
-    glowB: "rgba(56, 189, 248, 0.34)",
+    glowA: "rgba(217, 184, 126, 0.16)",
+    glowB: "rgba(244, 241, 234, 0.08)",
     address: "football-vision · 3d arena",
     chip: "60 FPS R3F",
   },
   finora: {
-    glowA: "rgba(16, 185, 129, 0.32)",
-    glowB: "rgba(139, 92, 246, 0.42)",
+    glowA: "rgba(217, 184, 126, 0.13)",
+    glowB: "rgba(244, 241, 234, 0.07)",
     address: "finora-ai-eta.vercel.app",
     chip: "Integer Math",
   },
   bizpilot: {
-    glowA: "rgba(79, 70, 229, 0.44)",
-    glowB: "rgba(245, 158, 11, 0.28)",
+    glowA: "rgba(217, 184, 126, 0.15)",
+    glowB: "rgba(244, 241, 234, 0.06)",
     address: "biz-pilot-ai-gilt.vercel.app",
     chip: "Groq 120B",
   },
   comply: {
-    glowA: "rgba(20, 184, 166, 0.42)",
-    glowB: "rgba(16, 185, 129, 0.26)",
+    glowA: "rgba(217, 184, 126, 0.12)",
+    glowB: "rgba(244, 241, 234, 0.07)",
     address: "complyflow · adk 2.8",
     chip: "SSE Agent",
   },
   floodshield: {
-    glowA: "rgba(16, 185, 129, 0.38)",
-    glowB: "rgba(34, 211, 238, 0.32)",
+    glowA: "rgba(217, 184, 126, 0.14)",
+    glowB: "rgba(244, 241, 234, 0.07)",
     address: "floodshield · chronoforge",
     chip: "83.3% Verified",
   },
   research: {
-    glowA: "rgba(99, 102, 241, 0.44)",
-    glowB: "rgba(168, 85, 247, 0.38)",
+    glowA: "rgba(217, 184, 126, 0.13)",
+    glowB: "rgba(244, 241, 234, 0.06)",
     address: "research-ai-lilac.vercel.app",
     chip: "Cosine RAG",
   },
   bynovix: {
-    glowA: "rgba(124, 58, 237, 0.44)",
-    glowB: "rgba(34, 211, 238, 0.3)",
+    glowA: "rgba(217, 184, 126, 0.14)",
+    glowB: "rgba(244, 241, 234, 0.07)",
     address: "bynovix-ai.netlify.app",
     chip: "22 RLS Tables",
   },
   supply: {
-    glowA: "rgba(59, 130, 246, 0.38)",
-    glowB: "rgba(16, 185, 129, 0.34)",
+    glowA: "rgba(217, 184, 126, 0.16)",
+    glowB: "rgba(244, 241, 234, 0.06)",
     address: "streamlit.app · team codex",
     chip: "104 / 2,500+",
   },
   boundaryguard: {
-    glowA: "rgba(249, 115, 22, 0.36)",
-    glowB: "rgba(16, 185, 129, 0.3)",
+    glowA: "rgba(217, 184, 126, 0.14)",
+    glowB: "rgba(244, 241, 234, 0.06)",
     address: "boundaryguard · local sim",
     chip: "Fail-Closed",
   },
@@ -168,11 +168,11 @@ export function ProjectShowcase({
           featured ? "browser-frame--featured max-w-[38rem]" : ""
         }`}
       >
-        <div className="flex h-6 items-center gap-2 border-b border-white/10 bg-[#0d101b]/95 px-2.5 sm:h-7 sm:px-3">
+        <div className="flex h-6 items-center gap-2 border-b border-white/10 bg-[#12110f]/95 px-2.5 sm:h-7 sm:px-3">
           <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-[#ff5f57]/80" />
-            <span className="h-2 w-2 rounded-full bg-[#febc2e]/80" />
-            <span className="h-2 w-2 rounded-full bg-[#28c840]/80" />
+            <span className="h-2 w-2 rounded-full bg-white/22" />
+            <span className="h-2 w-2 rounded-full bg-white/16" />
+            <span className="h-2 w-2 rounded-full bg-white/12" />
           </span>
 
           {interactiveUrl && liveUrl ? (
@@ -216,16 +216,16 @@ export function ProjectShowcase({
         <>
           <div
             aria-hidden="true"
-            className="spec-float pointer-events-none absolute left-4 top-4 z-20 hidden items-center gap-1.5 rounded-full border border-white/15 bg-[#0a0e18]/85 px-3 py-1.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-white/90 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:flex"
+            className="spec-float pointer-events-none absolute left-4 top-4 z-20 hidden items-center gap-1.5 rounded-full border border-white/14 bg-[#12110f]/88 px-3 py-1.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-[#f4f1ea]/88 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:flex"
           >
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#d9b87e]" />
             Voronoi Pitch Control
           </div>
           <div
             aria-hidden="true"
-            className="spec-float spec-float--2 pointer-events-none absolute bottom-4 right-5 z-20 hidden items-center gap-1.5 rounded-full border border-white/15 bg-[#0a0e18]/85 px-3 py-1.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-white/90 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:flex"
+            className="spec-float spec-float--2 pointer-events-none absolute bottom-4 right-5 z-20 hidden items-center gap-1.5 rounded-full border border-white/14 bg-[#12110f]/88 px-3 py-1.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-[#f4f1ea]/88 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:flex"
           >
-            <Sparkles size={11} className="text-violet" />
+            <Sparkles size={11} className="text-[#d9b87e]" />
             IFAB Laws 9–14 · 69 Tests
           </div>
         </>

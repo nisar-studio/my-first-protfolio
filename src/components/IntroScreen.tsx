@@ -91,7 +91,7 @@ export function IntroScreen({ onDone }: Props) {
       </div>
 
       <div className="intro-hud intro-hud--top">
-        <span>MN / SYSTEM BOOT</span>
+        <span>MN / PORTFOLIO</span>
         <span>v1.0</span>
       </div>
 

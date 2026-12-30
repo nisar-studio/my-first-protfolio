@@ -135,7 +135,7 @@ export function Navbar({ theme, onToggleTheme, onOpenPalette }: NavbarProps) {
                 ⌘K
               </kbd>
             </button>
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} className="h-9 w-9" />
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} className="h-10 w-10 sm:h-9 sm:w-9" />
             <a href="#contact" className="btn btn-primary hidden !px-4 !py-2 !text-[0.78rem] sm:inline-flex">
               Let&apos;s Connect
               <ArrowUpRight aria-hidden="true" size={14} />
@@ -143,7 +143,7 @@ export function Navbar({ theme, onToggleTheme, onOpenPalette }: NavbarProps) {
             <button
               ref={toggleRef}
               type="button"
-              className="icon-link h-9 w-9 lg:hidden"
+              className="icon-link h-10 w-10 lg:hidden"
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
@@ -161,12 +161,26 @@ export function Navbar({ theme, onToggleTheme, onOpenPalette }: NavbarProps) {
         <div
           ref={progressRef}
           aria-hidden="true"
-          className="h-[1.5px] w-full origin-left scale-x-0 bg-gradient-to-r from-violet via-cyan to-violet opacity-85"
+          className="h-[1.5px] w-full origin-left scale-x-0 bg-violet opacity-80"
         />
       </div>
 
       <div id="mobile-menu" hidden={!menuOpen} className="mx-auto mt-2 max-w-[78rem] lg:hidden">
         <div className="overflow-hidden rounded-2xl border border-line-strong bg-bg-soft/95 p-2 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              onOpenPalette();
+            }}
+            className="mb-1.5 flex min-h-[2.75rem] w-full items-center gap-2.5 rounded-xl border border-line bg-panel px-3.5 py-2 text-left text-sm font-medium text-muted transition-colors hover:border-violet/45 hover:text-ink"
+          >
+            <Search aria-hidden="true" size={15} className="text-violet" />
+            <span className="flex-1">Search projects &amp; commands</span>
+            <kbd className="rounded border border-line bg-panel-strong px-1.5 py-0.5 font-mono text-[0.6rem] text-faint">
+              ⌘K
+            </kbd>
+          </button>
           <ul className="flex flex-col">
             {links.map((link) => (
               <li key={link.id}>

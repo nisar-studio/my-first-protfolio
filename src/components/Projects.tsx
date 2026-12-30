@@ -217,16 +217,16 @@ export function Projects() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(opt)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-1.5 text-[0.78rem] font-medium transition-all duration-250 ${
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-1.5 text-[0.78rem] font-medium transition-all duration-200 ${
                     active
-                      ? "bg-gradient-to-r from-violet/25 to-cyan/15 text-ink shadow-[inset_0_0_0_1px_rgba(155,130,255,0.48),0_8px_22px_-12px_rgba(155,130,255,0.75)]"
+                      ? "bg-ink text-bg shadow-sm"
                       : "text-muted hover:bg-panel-strong/60 hover:text-ink"
                   }`}
                 >
                   {opt}
                   <span
                     className={`tabular font-mono text-[0.62rem] ${
-                      active ? "text-cyan" : "text-faint"
+                      active ? "opacity-70" : "text-faint"
                     }`}
                   >
                     {counts[opt]}
@@ -241,7 +241,7 @@ export function Projects() {
           {filter === "All" ? (
             <article
               data-tilt-max="1.8"
-              className="panel beam-card spotlight-card tilt-card project-card card-enter group grid overflow-hidden border-violet/30 lg:grid-cols-[1.16fr_0.84fr]"
+              className="panel spotlight-card tilt-card project-card card-enter group grid overflow-hidden border-violet/30 lg:grid-cols-[1.16fr_0.84fr]"
             >
               <button
                 type="button"
@@ -315,7 +315,7 @@ export function Projects() {
                     <article
                       key={project.id}
                       data-tilt-max="3"
-                      className="panel beam-card beam-card--warm spotlight-card tilt-card project-card group flex h-full flex-col overflow-hidden border-warn/20"
+                      className="panel spotlight-card tilt-card project-card group flex h-full flex-col overflow-hidden border-violet/25"
                     >
                       <button
                         type="button"

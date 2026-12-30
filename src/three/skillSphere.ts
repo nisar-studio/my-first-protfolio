@@ -11,8 +11,8 @@ export type SkillSphereHandle = {
   dispose: () => void;
 };
 
-const DARK_COLORS = ["#4de8d9", "#9b82ff", "#6ee7a8", "#55b8ff", "#f0be73"];
-const LIGHT_COLORS = ["#07857c", "#5a34e8", "#0f8a52", "#1d6fb8", "#945904"];
+const DARK_COLORS = ["#f4f1ea", "#d9b87e", "#b9ad99", "#dfd6c3", "#c79e61"];
+const LIGHT_COLORS = ["#141311", "#8c6525", "#58544b", "#403c35", "#9a5b1e"];
 
 function createLabelTexture(label: string, accent: string, isDark: boolean) {
   const canvas = document.createElement("canvas");
@@ -100,10 +100,10 @@ export function createSkillSphere(
   // Subtle wireframe geodesic core inside the cloud
   const wireGeo = new THREE.IcosahedronGeometry(1.55, 2);
   const wireMat = new THREE.MeshBasicMaterial({
-    color: isDark ? 0x9b82ff : 0x5a34e8,
+    color: isDark ? 0xd9b87e : 0x8c6525,
     wireframe: true,
     transparent: true,
-    opacity: isDark ? 0.11 : 0.08,
+    opacity: isDark ? 0.1 : 0.08,
     depthWrite: false,
   });
   const wireMesh = new THREE.Mesh(wireGeo, wireMat);
@@ -159,9 +159,9 @@ export function createSkillSphere(
   const latticeGeo = new THREE.BufferGeometry();
   latticeGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePositions, 3));
   const latticeMat = new THREE.LineBasicMaterial({
-    color: isDark ? 0x4de8d9 : 0x07857c,
+    color: isDark ? 0xf4f1ea : 0x4d483e,
     transparent: true,
-    opacity: isDark ? 0.17 : 0.13,
+    opacity: isDark ? 0.13 : 0.11,
     depthWrite: false,
   });
   const lattice = new THREE.LineSegments(latticeGeo, latticeMat);
@@ -170,7 +170,7 @@ export function createSkillSphere(
   // Inner glowing core dot
   const coreGeo = new THREE.IcosahedronGeometry(0.28, 1);
   const coreMat = new THREE.MeshBasicMaterial({
-    color: isDark ? 0x4de8d9 : 0x5a34e8,
+    color: isDark ? 0xd9b87e : 0x8c6525,
     wireframe: true,
     transparent: true,
     opacity: isDark ? 0.42 : 0.3,
@@ -334,11 +334,11 @@ export function createSkillSphere(
 
   const setTheme = (next: "dark" | "light") => {
     isDark = next === "dark";
-    wireMat.color.setHex(isDark ? 0x9b82ff : 0x5a34e8);
-    wireMat.opacity = isDark ? 0.11 : 0.08;
-    latticeMat.color.setHex(isDark ? 0x4de8d9 : 0x07857c);
-    latticeMat.opacity = isDark ? 0.17 : 0.13;
-    coreMat.color.setHex(isDark ? 0x4de8d9 : 0x5a34e8);
+    wireMat.color.setHex(isDark ? 0xd9b87e : 0x8c6525);
+    wireMat.opacity = isDark ? 0.1 : 0.08;
+    latticeMat.color.setHex(isDark ? 0xf4f1ea : 0x4d483e);
+    latticeMat.opacity = isDark ? 0.13 : 0.11;
+    coreMat.color.setHex(isDark ? 0xd9b87e : 0x8c6525);
     coreMat.opacity = isDark ? 0.42 : 0.3;
 
     const palette = isDark ? DARK_COLORS : LIGHT_COLORS;
