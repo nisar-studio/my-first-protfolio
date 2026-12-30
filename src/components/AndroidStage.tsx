@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { Theme } from "../lib/hooks";
-import type { AndroidHandle } from "../three/androidHead";
+import type { AndroidHandle } from "../three/photoAssembly";
 import { RobotVisual } from "./RobotVisual";
 
 export type AndroidStageRef = {
@@ -46,10 +46,10 @@ export const AndroidStage = forwardRef<AndroidStageRef, Props>(function AndroidS
     let cancelled = false;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    import("../three/androidHead")
-      .then(({ createAndroidScene }) => {
+    import("../three/photoAssembly")
+      .then(({ createPhotoAssemblyScene }) => {
         if (cancelled) return;
-        const handle = createAndroidScene(host, themeRef.current, reduceMotion);
+        const handle = createPhotoAssemblyScene(host, themeRef.current, reduceMotion);
         if (!handle) {
           setStatus("failed");
           return;

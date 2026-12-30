@@ -141,35 +141,41 @@ export function Hero({ theme, onOpenTerminal }: Props) {
           </Reveal>
 
           <Reveal delay={70}>
-            <p className="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted">
-              <span className="font-semibold text-ink">{profile.name}</span>
-              <span aria-hidden="true" className="text-line-strong">/</span>
+            <p className="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted">
               <RotatingRole roles={roles} />
             </p>
           </Reveal>
 
           <h1
             id="hero-heading"
-            className="text-balance mt-4 max-w-[44rem] text-[2.65rem] font-medium leading-[0.96] tracking-[-0.048em] text-ink sm:text-[3.75rem] lg:text-[4.35rem]"
+            className="mt-3 max-w-[44rem] text-[3.15rem] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-[4.3rem] lg:text-[4.9rem]"
           >
-            {profile.heroTitle.split(" ").map((word, index) => (
-              <span key={`${word}-${index}`} className="hero-word mr-[0.22em] last:mr-0">
-                <span
-                  className={`hero-word-inner ${
-                    word.replace(/[^a-zA-Z]/g, "") === "Truth"
-                      ? "font-serif font-normal italic tracking-[-0.015em] text-violet"
-                      : ""
-                  }`}
-                  style={{ "--word-delay": `${90 + index * 65}ms` } as React.CSSProperties}
-                >
-                  {word}
-                </span>
+            <span className="hero-word block">
+              <span
+                className="hero-word-inner"
+                style={{ "--word-delay": "90ms" } as React.CSSProperties}
+              >
+                {profile.firstName}
               </span>
-            ))}
+            </span>
+            <span className="hero-word block">
+              <span
+                className="hero-word-inner font-serif font-normal italic tracking-[-0.015em] text-violet"
+                style={{ "--word-delay": "170ms" } as React.CSSProperties}
+              >
+                {profile.name.replace(`${profile.firstName} `, "")}
+              </span>
+            </span>
           </h1>
 
-          <Reveal delay={190}>
-            <p className="mt-5 max-w-xl text-[0.96rem] leading-[1.72] text-muted sm:text-[1.03rem]">
+          <Reveal delay={160}>
+            <p className="mt-4 max-w-xl text-[1.14rem] font-medium leading-[1.35] tracking-[-0.02em] text-ink/90 sm:text-[1.32rem]">
+              {profile.heroTitle}
+            </p>
+          </Reveal>
+
+          <Reveal delay={210}>
+            <p className="mt-3 max-w-xl text-[0.94rem] leading-[1.7] text-muted sm:text-[1rem]">
               {profile.heroDescription}
             </p>
           </Reveal>
@@ -263,7 +269,7 @@ export function Hero({ theme, onOpenTerminal }: Props) {
           </div>
           <div
             role="toolbar"
-            aria-label="3D model controls"
+            aria-label="3D portrait controls"
             onClick={(event) => event.stopPropagation()}
             onPointerDown={(event) => event.stopPropagation()}
             className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line-strong bg-bg-soft/95 p-1 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.62)] backdrop-blur-xl"
@@ -272,7 +278,7 @@ export function Hero({ theme, onOpenTerminal }: Props) {
               type="button"
               disabled={reduceMotion}
               onClick={() => androidRef.current?.replayAssembly()}
-              title={reduceMotion ? "Disabled under reduced motion" : "Replay 3D assembly animation"}
+              title={reduceMotion ? "Disabled under reduced motion" : "Replay 3D particle assembly"}
               className="inline-flex min-h-[2.25rem] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-ink transition-colors hover:bg-panel-strong disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0"
             >
               <RefreshCw aria-hidden="true" size={11} />
@@ -282,17 +288,17 @@ export function Hero({ theme, onOpenTerminal }: Props) {
               type="button"
               disabled={reduceMotion}
               onClick={() => androidRef.current?.triggerPulse()}
-              title={reduceMotion ? "Disabled under reduced motion" : "Trigger holographic shockwave pulse"}
+              title={reduceMotion ? "Disabled under reduced motion" : "Trigger holographic scan pulse"}
               className="inline-flex min-h-[2.25rem] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-ink transition-colors hover:bg-violet-soft hover:text-violet disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0"
             >
               <Zap aria-hidden="true" size={11} />
-              Pulse
+              Scan
             </button>
             <button
               type="button"
               aria-pressed={wireframe}
               onClick={toggleWireframe}
-              title="Toggle 3D wireframe mesh"
+              title="Toggle 3D holographic wireframe scan"
               className={`inline-flex min-h-[2.25rem] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.08em] transition-colors sm:min-h-0 ${
                 wireframe
                   ? "bg-violet-soft text-violet shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--violet)_48%,transparent)]"
@@ -300,7 +306,7 @@ export function Hero({ theme, onOpenTerminal }: Props) {
               }`}
             >
               <Grid3X3 aria-hidden="true" size={11} />
-              Wireframe
+              Hologram
             </button>
           </div>
         </Reveal>
