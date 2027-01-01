@@ -141,14 +141,14 @@ export function Hero({ theme, onOpenTerminal }: Props) {
           </Reveal>
 
           <Reveal delay={70}>
-            <p className="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted">
+            <p className="mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted">
               <RotatingRole roles={roles} />
             </p>
           </Reveal>
 
           <h1
             id="hero-heading"
-            className="mt-3 max-w-[44rem] text-[3.15rem] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-[4.3rem] lg:text-[4.9rem]"
+            className="mt-5 flex max-w-[44rem] flex-col gap-y-1.5 font-display text-[2.85rem] font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:gap-y-2 sm:text-[3.9rem] lg:text-[4.45rem]"
           >
             <span className="hero-word block">
               <span
@@ -157,10 +157,10 @@ export function Hero({ theme, onOpenTerminal }: Props) {
               >
                 {profile.firstName}
               </span>
-            </span>
+            </span>{" "}
             <span className="hero-word block">
               <span
-                className="hero-word-inner font-serif font-normal italic tracking-[-0.015em] text-violet"
+                className="hero-word-inner text-violet"
                 style={{ "--word-delay": "170ms" } as React.CSSProperties}
               >
                 {profile.name.replace(`${profile.firstName} `, "")}
@@ -169,13 +169,13 @@ export function Hero({ theme, onOpenTerminal }: Props) {
           </h1>
 
           <Reveal delay={160}>
-            <p className="mt-4 max-w-xl text-[1.14rem] font-medium leading-[1.35] tracking-[-0.02em] text-ink/90 sm:text-[1.32rem]">
+            <p className="mt-6 max-w-xl text-[1.12rem] font-medium leading-[1.38] tracking-[-0.015em] text-ink/90 sm:text-[1.28rem]">
               {profile.heroTitle}
             </p>
           </Reveal>
 
           <Reveal delay={210}>
-            <p className="mt-3 max-w-xl text-[0.94rem] leading-[1.7] text-muted sm:text-[1rem]">
+            <p className="mt-3.5 max-w-xl text-[0.94rem] leading-[1.7] text-muted sm:text-[1rem]">
               {profile.heroDescription}
             </p>
           </Reveal>
